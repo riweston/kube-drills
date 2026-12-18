@@ -1,0 +1,2 @@
+- `sudo crictl inspect <id>` prints JSON. Look under `.info`.
+- Pipe it through `jq -r '.info.runtimeType'`, or just `grep`.

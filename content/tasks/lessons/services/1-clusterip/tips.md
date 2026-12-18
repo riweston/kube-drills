@@ -1,0 +1,3 @@
+- `k expose deploy -h`: `--port` is what clients use, `--target-port` is where the Pod listens.
+- `--target-port` accepts a port *name*. If the container port changes number later, the Service keeps working.
+- Try it: `k -n lesson-svc run t --rm -it --image=busybox --restart=Never -- wget -qO- backend-svc:8080`

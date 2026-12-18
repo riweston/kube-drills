@@ -1,0 +1,2 @@
+- **Why:** `k -n lesson-debug describe pod <name> | tail -3`
+- **Fix:** `k -n lesson-debug set resources deploy shop --requests=cpu=50m`

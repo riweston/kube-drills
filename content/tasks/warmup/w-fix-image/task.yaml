@@ -1,0 +1,17 @@
+id: w-fix-image
+title: Fix a Deployment whose Pods won't start
+domain: troubleshooting
+weight: 3
+hidden: true
+tags: [deployment, troubleshooting, warmup]
+setup:
+  - namespaces: [wu-broken]
+  - run: k -n wu-broken create deploy shop --image=ngnix:1.27-alpine --replicas=2 >/dev/null
+checks:
+  - name: shop runs {{.IMG_NGINX}}
+    resource: {kind: deploy, ns: wu-broken, name: shop, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}"'}
+  - name: 2/2 replicas ready
+    timeout: 90s
+    resource: {kind: deploy, ns: wu-broken, name: shop, expr: '.status.readyReplicas==2 and .status.updatedReplicas==2'}
+  - name: the original Deployment was fixed, not recreated
+    resource: {kind: deploy, ns: wu-broken, name: shop, expr: '.metadata.generation>1'}

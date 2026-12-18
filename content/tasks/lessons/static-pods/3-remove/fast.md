@@ -1,0 +1,1 @@
+- **Remove:** `ssh cka-w1 sudo rm /etc/kubernetes/manifests/web-static.yaml`

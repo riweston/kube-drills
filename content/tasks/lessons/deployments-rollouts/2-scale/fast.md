@@ -1,0 +1,1 @@
+- **One command:** `k -n lesson-deploy scale deploy web --replicas=4`

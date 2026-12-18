@@ -1,0 +1,2 @@
+- **Label:** `k label ns lesson-np-ops team=ops`
+- **Edit:** `k -n lesson-np edit netpol allow-to-db`, add `- namespaceSelector: {matchLabels: {team: ops}}` under `from`.

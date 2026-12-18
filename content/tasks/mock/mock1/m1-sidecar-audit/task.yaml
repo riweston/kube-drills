@@ -1,0 +1,17 @@
+id: m1-sidecar-audit
+title: Add a log sidecar
+domain: workloads-scheduling
+weight: 6
+hidden: true
+tags: [sidecar]
+setup:
+  - namespaces: [m1-side]
+  - apply: audit.yaml
+checks:
+  - name: audit-tail is an initContainer with restartPolicy Always
+    resource: {kind: deploy, ns: m1-side, name: audit, expr: 'any(.spec.template.spec.initContainers[]?; .name=="audit-tail" and .restartPolicy=="Always")'}
+  - name: emptyDir audit-logs mounted at /var/log/audit in both
+    resource: {kind: deploy, ns: m1-side, name: audit, expr: 'any(.spec.template.spec.volumes[]?; .name=="audit-logs" and has("emptyDir")) and ([.spec.template.spec.containers[0], (.spec.template.spec.initContainers[]?|select(.name=="audit-tail"))]|length==2 and all(any(.volumeMounts[]?; .name=="audit-logs" and .mountPath=="/var/log/audit")))'}
+  - name: sidecar streams the events
+    timeout: 60s
+    exec: {cmd: "kubectl -n m1-side logs deploy/audit -c audit-tail --tail=3", matches: 'audit-event'}

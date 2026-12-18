@@ -1,0 +1,2 @@
+- **Find it:** `k -n lesson-deploy rollout history deploy web --revision=<n> | grep Image`
+- **Undo:** `k -n lesson-deploy rollout undo deploy web --to-revision=<n>`

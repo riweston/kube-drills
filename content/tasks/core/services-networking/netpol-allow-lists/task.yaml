@@ -1,0 +1,31 @@
+id: netpol-allow-lists
+title: "NetworkPolicies: default deny + allow lists"
+domain: services-networking
+weight: 7
+tags: [networkpolicy]
+vars:
+  ns: {choices: [shop, payments, billing]}
+setup:
+  - namespaces: ["{{.ns}}", "{{.ns}}-ops", "{{.ns}}-other"]
+  - run: |
+      k label ns {{.ns}}-ops team=ops >/dev/null
+      for a in frontend backend db; do
+        k -n {{.ns}} run $a --image={{.IMG_NGINX}} -l app=$a --port=80 >/dev/null
+        k -n {{.ns}} expose pod $a --port=80 >/dev/null
+      done
+      wait_ready {{.ns}} app 120s
+checks:
+  - name: deny-all selects every Pod and allows no ingress
+    resource: {kind: netpol, ns: "{{.ns}}", name: deny-all, expr: '(.spec.podSelector|length)==0 and ((.spec.ingress // [])|length)==0 and (.spec.policyTypes|index("Ingress"))!=null'}
+  - name: frontend → backend allowed
+    probe: {ns: "{{.ns}}", labels: {app: frontend}, url: "http://backend"}
+  - name: other Pod → backend blocked
+    probe: {ns: "{{.ns}}", labels: {app: random}, url: "http://backend", expect: deny}
+  - name: frontend → db blocked
+    probe: {ns: "{{.ns}}", labels: {app: frontend}, url: "http://db", expect: deny}
+  - name: backend → db allowed
+    probe: {ns: "{{.ns}}", labels: {app: backend}, url: "http://db"}
+  - name: team=ops Namespace → db allowed
+    probe: {ns: "{{.ns}}-ops", url: "http://db.{{.ns}}"}
+  - name: other Namespace → db blocked
+    probe: {ns: "{{.ns}}-other", url: "http://db.{{.ns}}", expect: deny}

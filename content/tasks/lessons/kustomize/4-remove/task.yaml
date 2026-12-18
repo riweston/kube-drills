@@ -1,0 +1,14 @@
+id: kz-remove
+title: Remove what it created
+domain: cluster-architecture
+weight: 2
+tags: [kustomize, lesson]
+cleanup:
+  - run: rm -rf /opt/course/lesson-kustomize
+checks:
+  - name: Deployment and Service api are gone
+    script: |
+      ! kubectl -n lesson-kz get deploy api >/dev/null 2>&1 && ! kubectl -n lesson-kz get svc api >/dev/null 2>&1
+  - name: the kustomization files are still there
+    script: |
+      test -f /opt/course/lesson-kustomize/overlays/prod/kustomization.yaml && test -f /opt/course/lesson-kustomize/base/deployment.yaml

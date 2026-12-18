@@ -1,0 +1,2 @@
+- **Name:** `<svc>.<ns>.svc.cluster.local`
+- **IP:** `k -n lesson-svc get svc backend-svc -o jsonpath='{.spec.clusterIP}'`

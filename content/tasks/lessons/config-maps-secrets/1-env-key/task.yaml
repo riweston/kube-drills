@@ -1,0 +1,17 @@
+id: cms-env-key
+title: One ConfigMap key as an environment variable
+domain: workloads-scheduling
+weight: 2
+tags: [configmap, env, lesson]
+setup:
+  - namespaces: [lesson-config]
+  - apply: app.yaml
+  - run: wait_deploy lesson-config app
+checks:
+  - name: ConfigMap app-config has APP_MODE=dev and APP_COLOR=blue
+    resource: {kind: configmap, ns: lesson-config, name: app-config, expr: '.data.APP_MODE=="dev" and .data.APP_COLOR=="blue"'}
+  - name: app's MODE comes from key APP_MODE of app-config
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: 'any(.spec.template.spec.containers[0].env[]?; .name=="MODE" and .valueFrom.configMapKeyRef.name=="app-config" and .valueFrom.configMapKeyRef.key=="APP_MODE")'}
+  - name: MODE is dev inside the container
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-config exec deploy/app -- printenv MODE", equals: dev}

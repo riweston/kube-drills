@@ -1,0 +1,19 @@
+id: w-sa-role
+title: Read-only access to Pods for a ServiceAccount
+domain: cluster-architecture
+weight: 3
+hidden: true
+tags: [rbac, serviceaccount, warmup]
+setup:
+  - namespaces: [wu-rbac]
+checks:
+  - name: Role pod-reader and RoleBinding reader-binding exist
+    script: k -n wu-rbac get role pod-reader && k -n wu-rbac get rolebinding reader-binding
+  - name: reader can list Pods in wu-rbac
+    can-i: {verb: list, resource: pods, ns: wu-rbac, as: "system:serviceaccount:wu-rbac:reader"}
+  - name: reader can watch Pods in wu-rbac
+    can-i: {verb: watch, resource: pods, ns: wu-rbac, as: "system:serviceaccount:wu-rbac:reader"}
+  - name: reader cannot delete Pods
+    can-i: {verb: delete, resource: pods, ns: wu-rbac, as: "system:serviceaccount:wu-rbac:reader", expect: "no"}
+  - name: reader cannot list Pods in other Namespaces
+    can-i: {verb: list, resource: pods, ns: default, as: "system:serviceaccount:wu-rbac:reader", expect: "no"}

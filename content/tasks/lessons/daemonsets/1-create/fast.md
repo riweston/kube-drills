@@ -1,0 +1,2 @@
+- **Skeleton:** `k -n lesson-ds create deploy log-agent --image={{.IMG_BUSYBOX}} $do -- sleep infinity > ds.yaml`
+- **Edit:** `kind: DaemonSet`, delete `replicas`, `strategy` and `status`, then `k apply -f ds.yaml`.

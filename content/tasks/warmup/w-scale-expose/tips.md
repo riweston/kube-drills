@@ -1,0 +1,2 @@
+- Two one-line commands do this: `k scale` and `k expose`. Both have examples under `-h`.
+- `k -n <ns> get endpointslices` shows whether the Service found its Pods.

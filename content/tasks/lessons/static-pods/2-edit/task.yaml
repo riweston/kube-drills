@@ -1,0 +1,15 @@
+id: sp-edit
+title: Change it
+domain: workloads-scheduling
+weight: 2
+tags: [static-pod, kubelet, lesson]
+cleanup:
+  - run: |
+      on $W1 "grep -l 'name: web-static' /etc/kubernetes/manifests/* 2>/dev/null | xargs -r rm -f"
+checks:
+  - name: mirror Pod has label tier=static and cpu request 10m
+    timeout: 60s
+    resource: {kind: pod, ns: default, name: web-static-cka-w1, expr: '.metadata.labels.tier=="static" and .spec.containers[0].resources.requests.cpu=="10m"'}
+  - name: and is Ready
+    timeout: 60s
+    resource: {kind: pod, ns: default, name: web-static-cka-w1, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}

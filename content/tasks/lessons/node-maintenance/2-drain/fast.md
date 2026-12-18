@@ -1,0 +1,1 @@
+- **One command:** `k drain cka-w2 --ignore-daemonsets --delete-emptydir-data`

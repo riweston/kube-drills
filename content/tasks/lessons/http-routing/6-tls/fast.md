@@ -1,0 +1,2 @@
+- **Docs:** search **Gateway API TLS**, Cmd+F `certificateRefs`.
+- **Edit:** `k -n lesson-http edit gateway web-gw`, add the listener.

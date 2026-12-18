@@ -1,0 +1,2 @@
+- The default is just an annotation: `storageclass.kubernetes.io/is-default-class: "true"`.
+- Two defaults is a mess, so turn it off on `local-path` (`=false`, with `--overwrite`) as well as on for `bulk`.

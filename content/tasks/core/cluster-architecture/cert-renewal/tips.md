@@ -1,0 +1,5 @@
+- Expiry for every cert, in one command: `kubeadm certs check-expiration`.
+- Read one cert's dates: `openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.crt`. Use `-text` when you need the SANs too.
+- Renew a single cert with `kubeadm certs renew <name>`. Run `kubeadm certs renew -h` to see the names.
+- A static Pod doesn't reload certs on its own. Restart it by moving its manifest out of `/etc/kubernetes/manifests` and back, or by stopping its container with `crictl stop`.
+- In the docs, search **"Certificate Management with kubeadm"**.

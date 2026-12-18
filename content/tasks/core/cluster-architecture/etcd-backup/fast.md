@@ -1,0 +1,4 @@
+- **Docs:** search **Operating etcd clusters for Kubernetes** and Cmd+F `snapshot save`. It gives the full `etcdctl` command with the `--cacert`, `--cert` and `--key` slots.
+- **Fill the slots from the manifest:** `sudo grep file /etc/kubernetes/manifests/etcd.yaml`
+- **Data dir:** the `hostPath` in the volumes at the bottom: `sudo tail -12 /etc/kubernetes/manifests/etcd.yaml`
+- **Check:** `sudo etcdutl snapshot status {{.dir}}/etcd-snapshot.db -w table`

@@ -1,0 +1,16 @@
+id: acc-kubeconfig
+title: Read a kubeconfig
+domain: cluster-architecture
+weight: 2
+tags: [kubeconfig, lesson]
+setup:
+  - script: setup.sh
+checks:
+  - name: contexts lists all three
+    file: {path: "{{.dir}}/contexts", lines: [dev-east, ops-west, staging]}
+  - name: ops-west-server holds its cluster's URL
+    file: {path: "{{.dir}}/ops-west-server", equals: "https://10.2.0.1:6443"}
+  - name: ops-west-user holds the certificate's CN
+    file: {path: "{{.dir}}/ops-west-user", equals: ops-bot}
+  - name: the kubeconfig's current context is still dev-east
+    exec: {cmd: "kubectl --kubeconfig {{.dir}}/kubeconfig config current-context", equals: dev-east}

@@ -1,0 +1,15 @@
+id: res-priority
+title: Give a Deployment a PriorityClass
+domain: workloads-scheduling
+weight: 2
+tags: [priorityclass, lesson]
+cleanup:
+  - run: k delete priorityclass lesson-high --ignore-not-found >/dev/null 2>&1 || true
+checks:
+  - name: PriorityClass lesson-high has value 100000 and isn't the global default
+    resource: {kind: priorityclass, name: lesson-high, expr: '.value==100000 and (.globalDefault // false)==false'}
+  - name: api uses it
+    resource: {kind: deploy, ns: lesson-resources, name: api, expr: '.spec.template.spec.priorityClassName=="lesson-high"'}
+  - name: api's Pods run with priority 100000
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-resources, selector: app=api, expr: '(.items|length)>0 and all(.items[]; .spec.priority==100000 and .status.phase=="Running")'}

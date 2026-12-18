@@ -1,0 +1,17 @@
+id: us-approve
+title: Approve it and collect the certificate
+domain: cluster-architecture
+weight: 2
+tags: [csr, certificates, lesson]
+cleanup:
+  - run: |
+      k delete csr sam --ignore-not-found >/dev/null
+      rm -rf /opt/course/lesson-users
+checks:
+  - name: CSR sam is approved and issued
+    timeout: 20s
+    resource: {kind: csr, name: sam, expr: 'any(.status.conditions[]?; .type=="Approved") and ((.status.certificate // "")|length>0)'}
+  - name: sam.crt is the signed certificate with CN=sam
+    exec: {cmd: "openssl x509 -in /opt/course/lesson-users/sam.crt -noout -subject", matches: 'CN *= *sam$'}
+  - name: it was signed by the cluster CA
+    exec: {cmd: "openssl verify -CAfile /etc/kubernetes/pki/ca.crt /opt/course/lesson-users/sam.crt", matches: 'OK'}

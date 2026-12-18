@@ -1,0 +1,2 @@
+- The claim and its volume don't belong to a Pod, so deleting the Pod leaves the data.
+- `local-path` volumes live on one node. `reader` is scheduled there automatically: the PV has node affinity.

@@ -1,0 +1,19 @@
+title: Mock exam
+description: 14 questions, troubleshooting-heavy. A broken controller-manager will hold up other questions until you fix it. Do the etcd restore (Q1) first.
+duration: 100m
+pass: 66
+questions:
+  - {task: m1-etcd-backup-restore}
+  - {task: m1-controller-manager}
+  - {task: m1-frontend-unreachable}
+  - {task: m1-user-certificate}
+  - {task: m1-priorityclass}
+  - {task: m1-sidecar-audit}
+  - {task: m1-storageclass-retain}
+  - {task: m1-ingress-tls}
+  - {task: m1-httproute-canary}
+  - {task: m1-crd-install}
+  - {task: m1-static-pod-service}
+  - {task: m1-quota-predict}
+  - {task: m1-cni-inspection}
+  - {task: m1-rollout-recovery}

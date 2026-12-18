@@ -1,0 +1,14 @@
+apiVersion: data.cka.io/v1
+kind: Backup
+metadata: { name: hourly, namespace: crd-a}
+spec: {schedule: "@daily", target: "s3://x"}
+---
+apiVersion: data.cka.io/v1
+kind: Backup
+metadata: { name: weekly, namespace: crd-b}
+spec: {schedule: "@daily", target: "s3://x"}
+---
+apiVersion: data.cka.io/v1
+kind: Backup
+metadata: { name: monthly, namespace: crd-b}
+spec: {schedule: "@daily", target: "s3://x"}

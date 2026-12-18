@@ -1,0 +1,2 @@
+- **Break:** `helm -n lesson-helm upgrade web cka/webapp --version 0.2.0 --reuse-values --set image.tag=does-not-exist`
+- **Roll back:** `helm -n lesson-helm rollback web 2`

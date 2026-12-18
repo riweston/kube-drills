@@ -1,0 +1,1 @@
+- **Both:** `ssh cka-w1 sudo crictl inspect <id> | grep -E '"runtimeType"|"pid"'`

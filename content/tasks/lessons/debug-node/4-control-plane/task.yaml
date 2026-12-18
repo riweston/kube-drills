@@ -1,0 +1,16 @@
+id: nd-control-plane
+title: Read control-plane logs from the node
+domain: troubleshooting
+weight: 2
+tags: [control-plane, static-pods, logs, lesson]
+cleanup:
+  - run: |
+      on $W1 "systemctl enable --now kubelet >/dev/null 2>&1"
+      wait_node $W1 120s || true
+checks:
+  - name: log-dir is the scheduler's folder under /var/log/pods
+    script: |
+      d=$(tr -d '[:space:]' < {{.dir}}/log-dir); d=${d%/}
+      [[ $d == /var/log/pods/kube-system_kube-scheduler-cka-cp_* && -d $d ]]
+  - name: scheduler.log holds the scheduler's own log lines
+    file: {path: "{{.dir}}/scheduler.log", matches: '(?m)^[IWE][0-9]{4} '}

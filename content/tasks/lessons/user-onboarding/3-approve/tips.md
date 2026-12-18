@@ -1,0 +1,3 @@
+- `k certificate approve sam`.
+- The certificate lands in `.status.certificate`, base64-encoded: `-o jsonpath=...`, then `base64 -d`.
+- Check it: `openssl x509 -in sam.crt -noout -subject -enddate`.

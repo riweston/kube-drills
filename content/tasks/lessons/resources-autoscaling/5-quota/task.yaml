@@ -1,0 +1,10 @@
+id: res-quota
+title: Cap the Namespace with a ResourceQuota
+domain: workloads-scheduling
+weight: 2
+tags: [resourcequota, lesson]
+checks:
+  - name: ResourceQuota team-quota has pods=5, requests.cpu=500m, requests.memory=512Mi
+    resource: {kind: resourcequota, ns: lesson-resources, name: team-quota, expr: '.spec.hard.pods=="5" and .spec.hard["requests.cpu"]=="500m" and .spec.hard["requests.memory"]=="512Mi"'}
+  - name: cpu-used holds 150m
+    file: {path: "{{.dir}}/cpu-used", equals: 150m}

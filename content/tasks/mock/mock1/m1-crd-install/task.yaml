@@ -1,0 +1,21 @@
+id: m1-crd-install
+title: Install a CRD and work with it
+domain: cluster-architecture
+weight: 7
+hidden: true
+tags: [crd]
+setup:
+  - namespaces: [m1-crd]
+  - run: k delete crd databases.ops.cka.io --ignore-not-found >/dev/null
+  - script: provide-crd.sh
+cleanup:
+  - run: k delete crd databases.ops.cka.io --ignore-not-found >/dev/null
+checks:
+  - name: CRD databases.ops.cka.io established
+    resource: {kind: crd, name: databases.ops.cka.io, expr: 'any(.status.conditions[]?; .type=="Established" and .status=="True")'}
+  - name: Database m1-crd/orders is postgres, 10Gi
+    resource: {kind: databases.ops.cka.io, ns: m1-crd, name: orders, expr: '.spec.engine=="postgres" and .spec.size=="10Gi"'}
+  - name: calico-crd-count is correct
+    script: '[[ $(tr -d "[:space:]" < {{.dir}}/calico-crd-count) == $(kubectl get crd -o json | jq "[.items[]|select(.spec.group==\"crd.projectcalico.org\")]|length") ]]'
+  - name: shortname is db
+    file: {path: "{{.dir}}/shortname", equals: db}

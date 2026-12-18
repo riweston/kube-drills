@@ -1,0 +1,21 @@
+id: w-node-selector
+title: Label a node and schedule a Pod onto it
+domain: workloads-scheduling
+weight: 3
+hidden: true
+exclusive: true
+tags: [scheduling, nodeselector, warmup]
+setup:
+  - namespaces: [wu-sched]
+  - run: k label node cka-w1 disk- >/dev/null 2>&1 || true
+cleanup:
+  - run: |
+      k label node cka-w1 disk- >/dev/null 2>&1 || true
+checks:
+  - name: node cka-w1 has label disk=ssd
+    resource: {kind: node, name: cka-w1, expr: '.metadata.labels.disk=="ssd"'}
+  - name: Pod fast requires disk=ssd
+    resource: {kind: pod, ns: wu-sched, name: fast, expr: '.spec.nodeSelector.disk=="ssd" or (.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution | tostring | test("disk"))'}
+  - name: Pod fast is ready on cka-w1
+    timeout: 60s
+    resource: {kind: pod, ns: wu-sched, name: fast, expr: '.spec.nodeName=="cka-w1" and .status.containerStatuses[0].ready==true'}

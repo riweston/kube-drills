@@ -1,0 +1,8 @@
+id: dynamic-storage
+title: Dynamic provisioning
+blurb: Claim storage from the default StorageClass, prove the data outlives the Pod, then make your own class the default.
+sections:
+  - title: Claim and use
+    steps: [dyn-pvc, dyn-mount, dyn-persist]
+  - title: Your own StorageClass
+    steps: [dyn-sc, dyn-default, dyn-use]

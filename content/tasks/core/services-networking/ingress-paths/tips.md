@@ -1,0 +1,2 @@
+- `k create ingress` handles all of this: `--class`, `--rule "host/path=svc:port"` (a `*` at the end of the path makes it `Prefix`, otherwise `Exact`), and `--annotation`.
+- Run `k create ingress -h`. Its examples cover nearly every exam Ingress.

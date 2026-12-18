@@ -1,0 +1,42 @@
+id: helm-cluster-component
+title: "Helm: install a cluster component (CRDs managed separately)"
+domain: cluster-architecture
+weight: 6
+tags: [helm, crd, daemonset]
+vars:
+  ns: {choices: [node-agent, agents, observability]}
+setup:
+  - run: |
+      chart_repo_up
+      k delete ns {{.ns}} --ignore-not-found >/dev/null 2>&1 || true
+      helm repo remove cka >/dev/null 2>&1 || true; as_user "helm repo remove cka >/dev/null 2>&1 || true"
+      helm template x "$CHART_DIR/node-agent-1.0.0.tgz" --show-only templates/crd.yaml | k apply -f - >/dev/null
+      k label crd agentpolicies.agents.cka.io platform.cka.io/managed-by=gitops --overwrite >/dev/null
+cleanup:
+  - run: |
+      helm -n {{.ns}} uninstall agent >/dev/null 2>&1 || true
+      k delete ns {{.ns}} --ignore-not-found --wait=false >/dev/null 2>&1 || true
+      k delete crd agentpolicies.agents.cka.io --ignore-not-found >/dev/null 2>&1 || true
+      helm repo remove cka >/dev/null 2>&1 || true
+checks:
+  - name: "{{.dir}}/agent.yaml has the release's manifests, without the CRD"
+    script: |
+      f={{.dir}}/agent.yaml
+      grep -Eq '^kind: DaemonSet' $f && grep -Eq '^kind: ServiceAccount' $f &&
+      ! grep -q 'CustomResourceDefinition' $f && grep -q 'name: agent-node-agent' $f
+  - name: release agent deployed in {{.ns}} from node-agent-1.0.0
+    script: helm -n {{.ns}} list -o json | jq -e 'any(.[]; .name=="agent" and .chart=="node-agent-1.0.0" and .status=="deployed")'
+  - name: release does not manage the CRD (crds.install=false)
+    script: |
+      helm -n {{.ns}} get values agent -o json | jq -e '.crds.install==false' &&
+      ! helm -n {{.ns}} get manifest agent | grep -q CustomResourceDefinition
+  - name: CRD still owned by the platform team (not taken over by Helm)
+    resource: {kind: crd, name: agentpolicies.agents.cka.io, expr: '.metadata.labels["platform.cka.io/managed-by"]=="gitops" and (.metadata.labels["app.kubernetes.io/managed-by"]//"")!="Helm"'}
+  - name: an agent Pod is ready on every Ready node, control plane included
+    timeout: 90s
+    script: |
+      ready=$(k get nodes -o json | jq '[.items[]|select(any(.status.conditions[];.type=="Ready" and .status=="True"))]|length')
+      k -n {{.ns}} get ds agent-node-agent -o json | jq -e --argjson n "$ready" \
+        '.status.desiredNumberScheduled>=$n and .status.numberReady==.status.desiredNumberScheduled' >/dev/null &&
+      k -n {{.ns}} get pods -l app.kubernetes.io/name=node-agent -o json |
+        jq -e 'any(.items[]; .spec.nodeName=="cka-cp" and .status.phase=="Running")' >/dev/null

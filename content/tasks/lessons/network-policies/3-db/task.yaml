@@ -1,0 +1,13 @@
+id: np-db
+title: Let the backend reach the database
+domain: services-networking
+weight: 2
+tags: [networkpolicy, lesson]
+checks:
+  - name: allow-to-db selects db
+    resource: {kind: netpol, ns: lesson-np, name: allow-to-db, expr: '.spec.podSelector.matchLabels.app=="db"'}
+  - name: backend → db allowed
+    timeout: 30s
+    probe: {ns: lesson-np, labels: {app: backend}, url: "http://db"}
+  - name: frontend → db blocked
+    probe: {ns: lesson-np, labels: {app: frontend}, url: "http://db", expect: deny}

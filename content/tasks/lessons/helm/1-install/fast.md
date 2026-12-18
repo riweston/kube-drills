@@ -1,0 +1,2 @@
+- **Repo:** `helm repo add cka http://localhost:8879`
+- **Install:** `helm -n lesson-helm install web cka/webapp --version 0.1.0 --set replicaCount=2`

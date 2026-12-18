@@ -1,0 +1,13 @@
+id: kz-config
+title: Roll out new config
+domain: cluster-architecture
+weight: 2
+tags: [kustomize, configmap, lesson]
+cleanup:
+  - run: rm -rf /opt/course/lesson-kustomize
+checks:
+  - name: a generated ConfigMap api-config-<hash> has LOG_LEVEL=debug
+    resource: {kind: configmap, ns: lesson-kz, expr: 'any(.items[]; (.metadata.name|startswith("api-config-")) and .data.LOG_LEVEL=="debug")'}
+  - name: api's Pods see LOG_LEVEL=debug
+    timeout: 90s
+    exec: {cmd: "kubectl -n lesson-kz exec deploy/api -- printenv LOG_LEVEL", equals: debug}

@@ -1,0 +1,28 @@
+id: diagnostics-crictl
+title: "Diagnostics: metrics, crictl, events"
+domain: troubleshooting
+weight: 5
+tags: [metrics, crictl, events]
+vars:
+  ns: {default: diag-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: |
+      k -n {{.ns}} run cpu-burner --image={{.IMG_BUSYBOX}} --command -- sh -c 'while true; do :; done' >/dev/null
+      k -n {{.ns}} run idle-1 --image={{.IMG_BUSYBOX}} --command -- sleep 1d >/dev/null
+      k -n {{.ns}} run idle-2 --image={{.IMG_NGINX}} >/dev/null
+      wait_ready {{.ns}} run 90s
+      for i in $(seq 40); do k -n {{.ns}} top pod cpu-burner >/dev/null 2>&1 && break; sleep 3; done
+checks:
+  - name: top-pod is cpu-burner
+    file: {path: "{{.dir}}/top-pod", equals: cpu-burner}
+  - name: container-id is cpu-burner's container
+    script: |
+      id=$(tr -d '[:space:]' < {{.dir}}/container-id)
+      want=$(kubectl -n {{.ns}} get pod cpu-burner -o jsonpath='{.status.containerStatuses[0].containerID}' | sed 's#.*://##')
+      [[ ${#id} -ge 12 && $want == "$id"* ]]
+  - name: runtime-type is io.containerd.runc.v2
+    file: {path: "{{.dir}}/runtime-type", matches: 'io\.containerd\.runc\.v2'}
+  - name: events.sh sorts kube-system events by creation time and runs
+    script: |
+      grep -q sort-by {{.dir}}/events.sh && grep -q creationTimestamp {{.dir}}/events.sh && grep -q kube-system {{.dir}}/events.sh && bash {{.dir}}/events.sh >/dev/null

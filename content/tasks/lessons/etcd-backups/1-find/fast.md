@@ -1,0 +1,1 @@
+- **One grep:** `grep -E 'client-urls|trusted-ca|cert-file|key-file|data-dir' /etc/kubernetes/manifests/etcd.yaml`

@@ -1,0 +1,2 @@
+- **Taint:** `k describe node cka-cp | grep -i taint`
+- **Edit:** `k -n lesson-ds edit ds log-agent`, add `tolerations: [{key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}]` to the Pod spec.

@@ -1,0 +1,1 @@
+- **Skeleton:** `k -n lesson-pv create deploy log-writer --image={{.IMG_BUSYBOX}} $do -- sh -c '...' > d.yaml`

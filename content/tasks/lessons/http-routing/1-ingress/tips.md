@@ -1,0 +1,3 @@
+- `k create ingress -h` has examples. `--rule="host/path=service:port"`.
+- A path ending in `*` becomes pathType `Prefix`. Without it, the path is `Exact`.
+- `k -n lesson-http describe ingress web` shows the rules as a table.

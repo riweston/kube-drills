@@ -1,0 +1,15 @@
+id: ds-create
+title: Run a Pod on every worker
+domain: workloads-scheduling
+weight: 2
+tags: [daemonset, lesson]
+setup:
+  - namespaces: [lesson-ds]
+checks:
+  - name: DaemonSet log-agent uses {{.IMG_BUSYBOX}}
+    resource: {kind: ds, ns: lesson-ds, name: log-agent, expr: '.spec.template.spec.containers[0].image=="{{.IMG_BUSYBOX}}"'}
+  - name: one ready Pod per worker
+    timeout: 60s
+    script: |
+      n=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' --no-headers | grep -cw Ready)
+      jqk -n lesson-ds ds log-agent ".status.desiredNumberScheduled>=$n and .status.numberReady==.status.desiredNumberScheduled"

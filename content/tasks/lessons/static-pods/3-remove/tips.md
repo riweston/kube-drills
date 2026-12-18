@@ -1,0 +1,2 @@
+- Deleting the mirror Pod only deletes the API's copy. The kubelet recreates it from the file.
+- Delete (or move away) the file on `cka-w1` instead.

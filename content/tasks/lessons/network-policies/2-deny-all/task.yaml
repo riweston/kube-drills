@@ -1,0 +1,13 @@
+id: np-deny-all
+title: Deny everything else
+domain: services-networking
+weight: 2
+tags: [networkpolicy, lesson]
+checks:
+  - name: deny-all selects every Pod and allows no ingress
+    resource: {kind: netpol, ns: lesson-np, name: deny-all, expr: '(.spec.podSelector|length)==0 and ((.spec.ingress // [])|length)==0 and (.spec.policyTypes|index("Ingress"))!=null'}
+  - name: other Pod → db blocked
+    timeout: 30s
+    probe: {ns: lesson-np, labels: {app: random}, url: "http://db", expect: deny}
+  - name: frontend → backend still allowed
+    probe: {ns: lesson-np, labels: {app: frontend}, url: "http://backend"}

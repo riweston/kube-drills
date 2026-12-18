@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend, namespace: "{{.ns}}"}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: backend}}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      containers:
+      - name: httpd
+        image: "{{.IMG_HTTPD}}"
+        ports: [{name: http, containerPort: 80}]

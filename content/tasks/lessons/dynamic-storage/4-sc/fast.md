@@ -1,0 +1,1 @@
+- **Copy:** `k get sc local-path -o yaml > sc.yaml`, rename, set `reclaimPolicy: Retain`, drop the default annotation.

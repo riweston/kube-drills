@@ -1,0 +1,3 @@
+- Leave out `storageClassName` and the default StorageClass is used: `k get sc` shows which is `(default)`.
+- Docs search `Configure a Pod to Use a PersistentVolume` has a PVC and a Pod that mounts one.
+- local-path claims stay `Pending` until a Pod uses them. That's expected.

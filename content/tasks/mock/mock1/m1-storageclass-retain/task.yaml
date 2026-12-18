@@ -1,0 +1,30 @@
+id: m1-storageclass-retain
+title: New default StorageClass
+domain: storage
+weight: 6
+hidden: true
+tags: [storageclass]
+setup:
+  - namespaces: [m1-st]
+  - run: |
+      k delete sc retain-local --ignore-not-found >/dev/null
+      sc_default local-path
+cleanup:
+  - run: |
+      k delete ns m1-st --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="retain-local")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc retain-local --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: retain-local spec
+    resource: {kind: sc, name: retain-local, expr: '.provisioner=="rancher.io/local-path" and .reclaimPolicy=="Retain" and .volumeBindingMode=="WaitForFirstConsumer"'}
+  - name: retain-local is the only default
+    resource: {kind: sc, expr: '[.items[]|select(.metadata.annotations["storageclass.kubernetes.io/is-default-class"]=="true")|.metadata.name]==["retain-local"]'}
+  - name: claim Bound via retain-local
+    timeout: 60s
+    resource: {kind: pvc, ns: m1-st, name: claim, expr: '.status.phase=="Bound" and .spec.storageClassName=="retain-local"'}
+  - name: consumer Running
+    timeout: 60s
+    resource: {kind: pod, ns: m1-st, name: consumer, expr: '.status.phase=="Running"'}
+  - name: pv-name holds the provisioned PV
+    script: '[[ $(tr -d "[:space:]" < {{.dir}}/pv-name) == $(kubectl -n m1-st get pvc claim -o jsonpath="{.spec.volumeName}") ]]'

@@ -1,0 +1,4 @@
+- On the node: `systemctl status kubelet`, then `journalctl -u kubelet -n 50 --no-pager`.
+- The kubelet's config is `/var/lib/kubelet/config.yaml`, its flags are in `/var/lib/kubelet/kubeadm-flags.env`, and its systemd drop-in is `/usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf`.
+- "Survives a reboot" means checking `systemctl is-enabled kubelet` as well.
+- `systemctl daemon-reload` after editing any unit file.

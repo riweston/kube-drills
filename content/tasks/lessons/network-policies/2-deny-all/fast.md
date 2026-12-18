@@ -1,0 +1,1 @@
+- **Docs:** search **Network Policies**, Cmd+F `default-deny-ingress`; copy it and rename.

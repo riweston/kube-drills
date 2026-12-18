@@ -1,0 +1,4 @@
+- **The docs have this exact lab.** Search **Configure a Pod to Use a PersistentVolume for Storage** and Cmd+F `storageClassName: manual`. That's a hostPath PV and a matching PVC. Change the names, sizes and path.
+- **Reclaim policy:** `k explain pv.spec.persistentVolumeReclaimPolicy`
+- **Deployment:** `k -n {{.ns}} create deploy log-writer --image={{.IMG_BUSYBOX}} $do -- sh -c 'while true; do date >> /logs/out.log; sleep 5; done' > d.yaml`. Then add the volume.
+- **Check:** `k get pv pv-logs` should say `Bound`.

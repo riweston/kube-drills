@@ -1,0 +1,13 @@
+id: ext-create
+title: Create a custom resource
+domain: cluster-architecture
+weight: 2
+tags: [crd, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-ext --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete crd notes.drill.cka.io --ignore-not-found >/dev/null 2>&1 || true
+      k delete runtimeclass lesson-runc --ignore-not-found >/dev/null 2>&1 || true
+checks:
+  - name: Note first in lesson-ext has text hello and priority 3
+    resource: {kind: notes.drill.cka.io, ns: lesson-ext, name: first, expr: '.spec.text=="hello" and .spec.priority==3'}

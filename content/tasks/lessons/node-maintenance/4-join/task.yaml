@@ -1,0 +1,16 @@
+id: nm-join
+title: Print a join command for a new node
+domain: cluster-architecture
+weight: 2
+tags: [kubeadm, lesson]
+cleanup:
+  - run: k uncordon cka-w2 >/dev/null 2>&1 || true
+checks:
+  - name: "{{.dir}}/join.sh is a kubeadm join to the API with a CA hash"
+    script: |
+      f={{.dir}}/join.sh
+      grep -Eq 'kubeadm join [^ ]+:6443' $f && grep -q -- '--discovery-token-ca-cert-hash sha256:' $f
+  - name: its token is valid
+    script: |
+      t=$(grep -o -- '--token [^ ]*' {{.dir}}/join.sh | awk '{print $2}')
+      [ -n "$t" ] && kubeadm token list -o jsonpath='{.token}{"\n"}' 2>/dev/null | grep -qx "$t"

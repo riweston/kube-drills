@@ -1,0 +1,3 @@
+- `k autoscale -h` creates an HPA in one line.
+- Utilisation is measured against the container's **request**, which is why step 1 came first.
+- `k get hpa` shows `<unknown>` for a minute or so until metrics arrive.

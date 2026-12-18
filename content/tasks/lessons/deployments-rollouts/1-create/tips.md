@@ -1,0 +1,3 @@
+- `k create deployment -h` takes `--image` and `--replicas`.
+- The container is named after the image (`nginx`). You'll need that name later.
+- `k -n lesson-deploy get deploy,rs,pod` shows the three layers: Deployment → ReplicaSet → Pods.

@@ -1,0 +1,3 @@
+- A **RoleBinding** can point at a **ClusterRole**: the rules apply only in the RoleBinding's Namespace.
+- `k create rolebinding --clusterrole=view`.
+- Built-in ClusterRoles worth knowing: `view`, `edit`, `admin`, `cluster-admin`.

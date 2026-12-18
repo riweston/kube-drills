@@ -1,0 +1,2 @@
+- **Render:** `k kustomize /opt/course/lesson-kustomize/overlays/prod > /opt/course/lesson-kustomize/rendered.yaml`
+- **Apply:** `k apply -k /opt/course/lesson-kustomize/overlays/prod`

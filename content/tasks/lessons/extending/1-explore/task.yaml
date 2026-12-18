@@ -1,0 +1,24 @@
+id: ext-explore
+title: Explore a new resource type
+domain: cluster-architecture
+weight: 2
+tags: [crd, lesson]
+setup:
+  - namespaces: [lesson-ext]
+  - run: k delete runtimeclass lesson-runc --ignore-not-found >/dev/null
+  - apply: crd.yaml
+  - run: |
+      k wait crd notes.drill.cka.io --for=condition=Established --timeout=60s >/dev/null
+      for i in $(seq 30); do k explain note.spec >/dev/null 2>&1 && break; sleep 2; done
+cleanup:
+  - run: |
+      k delete ns lesson-ext --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete crd notes.drill.cka.io --ignore-not-found >/dev/null 2>&1 || true
+      k delete runtimeclass lesson-runc --ignore-not-found >/dev/null 2>&1 || true
+checks:
+  - name: apiversion file says drill.cka.io/v1
+    file: {path: "{{.dir}}/apiversion", equals: drill.cka.io/v1}
+  - name: scope file says Namespaced
+    file: {path: "{{.dir}}/scope", equals: Namespaced}
+  - name: required lists text + priority
+    file: {path: "{{.dir}}/required", lines: [priority, text]}

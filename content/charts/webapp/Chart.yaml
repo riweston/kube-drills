@@ -1,0 +1,6 @@
+apiVersion: v2
+name: webapp
+description: Tiny nginx web app used by the Helm tasks
+type: application
+version: 0.1.0
+appVersion: "1.26-alpine"

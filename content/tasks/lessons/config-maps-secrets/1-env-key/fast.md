@@ -1,0 +1,3 @@
+- **ConfigMap:** `k -n lesson-config create cm app-config --from-literal=APP_MODE=dev --from-literal=APP_COLOR=blue`
+- **Env:** `k -n lesson-config edit deploy app`, add the `env` entry with `configMapKeyRef`.
+- **Docs:** search **ConfigMaps**, Cmd+F `configMapKeyRef`.

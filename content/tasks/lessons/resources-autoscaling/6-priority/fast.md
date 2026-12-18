@@ -1,0 +1,2 @@
+- **Class:** `k create priorityclass lesson-high --value=100000`
+- **Use it:** `k -n lesson-resources patch deploy api -p '{"spec":{"template":{"spec":{"priorityClassName":"lesson-high"}}}}'`

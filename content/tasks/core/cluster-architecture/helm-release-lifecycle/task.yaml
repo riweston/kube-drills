@@ -1,0 +1,31 @@
+id: helm-release-lifecycle
+title: "Helm: repo, install, upgrade, rollback"
+domain: cluster-architecture
+weight: 5
+tags: [helm]
+vars:
+  ns: {default: helm-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - script: setup.sh
+cleanup:
+  - run: helm repo remove cka >/dev/null 2>&1 || true
+checks:
+  - name: Helm repo cka → http://localhost:8879 added
+    script: |
+      { as_user "helm repo list -o json" 2>/dev/null; helm repo list -o json 2>/dev/null; } \
+        | jq -se 'add // [] | any(.[]; .name=="cka" and .url=="http://localhost:8879")'
+  - name: release web deployed from chart webapp-0.2.0
+    script: helm -n {{.ns}} list -o json | jq -e 'any(.[]; .name=="web" and .chart=="webapp-0.2.0" and .status=="deployed")'
+  - name: "web values kept: replicaCount=2, service.type=NodePort"
+    script: helm -n {{.ns}} get values web -o json | jq -e '.replicaCount==2 and .service.type=="NodePort"'
+  - name: web runs 2 ready Pods
+    timeout: 60s
+    resource: {kind: deploy, ns: "{{.ns}}", name: web, expr: '.status.readyReplicas==2'}
+  - name: legacy rolled back (new revision, deployed, chart image)
+    script: |
+      helm -n {{.ns}} history legacy -o json | jq -e 'last | .revision>=3 and .status=="deployed"' &&
+      [[ $(kubectl -n {{.ns}} get deploy legacy -o jsonpath='{.spec.template.spec.containers[0].image}') == nginx:1.26-alpine ]]
+  - name: legacy Pods healthy
+    timeout: 60s
+    resource: {kind: deploy, ns: "{{.ns}}", name: legacy, expr: '.status.readyReplicas==1 and .status.updatedReplicas==1'}

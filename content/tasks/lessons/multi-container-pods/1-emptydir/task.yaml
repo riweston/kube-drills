@@ -1,0 +1,17 @@
+id: mc-emptydir
+title: Give the Pod a scratch volume
+domain: workloads-scheduling
+weight: 2
+tags: [volumes, emptydir, lesson]
+setup:
+  - namespaces: [lesson-pods]
+  - apply: site.yaml
+  - run: wait_deploy lesson-pods site
+checks:
+  - name: site has an emptyDir volume html
+    resource: {kind: deploy, ns: lesson-pods, name: site, expr: 'any(.spec.template.spec.volumes[]?; .name=="html" and has("emptyDir"))'}
+  - name: web mounts it at /usr/share/nginx/html
+    resource: {kind: deploy, ns: lesson-pods, name: site, expr: 'any(.spec.template.spec.containers[] | select(.name=="web") | .volumeMounts[]?; .name=="html" and .mountPath=="/usr/share/nginx/html")'}
+  - name: rollout finished
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-pods, name: site, expr: '.status.updatedReplicas==1 and .status.readyReplicas==1 and .status.replicas==1'}

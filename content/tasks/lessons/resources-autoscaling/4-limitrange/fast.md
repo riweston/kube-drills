@@ -1,0 +1,2 @@
+- **Docs:** search **LimitRange** (Limit Ranges), copy the `type: Container` example and set `default` and `defaultRequest`.
+- **Pod:** `k -n lesson-resources run scratch --image={{.IMG_BUSYBOX}} --command -- sleep 1d`

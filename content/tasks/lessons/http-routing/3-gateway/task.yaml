@@ -1,0 +1,10 @@
+id: http-gateway
+title: Create a Gateway
+domain: services-networking
+weight: 2
+tags: [gateway-api, lesson]
+checks:
+  - name: Gateway web-gw uses class cka
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: lesson-http, name: web-gw, expr: '.spec.gatewayClassName=="cka"'}
+  - name: listener http on port 80, protocol HTTP
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: lesson-http, name: web-gw, expr: 'any(.spec.listeners[]; .name=="http" and .port==80 and .protocol=="HTTP")'}

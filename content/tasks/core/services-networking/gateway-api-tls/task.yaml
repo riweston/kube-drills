@@ -1,0 +1,31 @@
+id: gateway-api-tls
+title: "Gateway API: Gateway + HTTPRoute with TLS"
+domain: services-networking
+weight: 6
+tags: [gateway-api, tls]
+vars:
+  ns: {default: gw-lab}
+  host: {choices: [web.cka.local, shop.cka.local, app.cka.local]}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: |
+      for v in v1 v2; do
+        k -n {{.ns}} create deploy web-$v --image={{.IMG_NGINX}} >/dev/null
+        k -n {{.ns}} expose deploy web-$v --port=80 >/dev/null
+      done
+      openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN={{.host}}" -keyout {{.dir}}/tls.key -out {{.dir}}/tls.crt >/dev/null 2>&1
+      k -n {{.ns}} create secret tls web-tls --cert={{.dir}}/tls.crt --key={{.dir}}/tls.key >/dev/null
+  - apply: ../../../../lib/gatewayclass.yaml
+checks:
+  - name: Gateway web-gw uses class cka
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: "{{.ns}}", name: web-gw, expr: '.spec.gatewayClassName=="cka"'}
+  - name: listener https on 443, HTTPS, hostname {{.host}}
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: "{{.ns}}", name: web-gw, expr: 'any(.spec.listeners[]; .name=="https" and .port==443 and .protocol=="HTTPS" and .hostname=="{{.host}}")'}
+  - name: TLS terminated with Secret web-tls
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: "{{.ns}}", name: web-gw, expr: 'any(.spec.listeners[]; .tls.certificateRefs[0].name=="web-tls" and ((.tls.mode // "Terminate")=="Terminate"))'}
+  - name: HTTPRoute web-route attached to web-gw for {{.host}}
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: "{{.ns}}", name: web-route, expr: 'any(.spec.parentRefs[]; .name=="web-gw") and (.spec.hostnames|index("{{.host}}"))!=null'}
+  - name: /v2 → web-v2:80
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: "{{.ns}}", name: web-route, expr: 'any(.spec.rules[]; any(.matches[]?; .path.type=="PathPrefix" and .path.value=="/v2") and .backendRefs[0].name=="web-v2" and .backendRefs[0].port==80)'}
+  - name: everything else → web-v1:80
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: "{{.ns}}", name: web-route, expr: 'any(.spec.rules[]; ((.matches // [{"path":{"value":"/"}}])|any(.path.value=="/")) and .backendRefs[0].name=="web-v1" and .backendRefs[0].port==80)'}

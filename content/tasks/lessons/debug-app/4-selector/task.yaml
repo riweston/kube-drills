@@ -1,0 +1,13 @@
+id: db-selector
+title: The Service finds no Pods
+domain: troubleshooting
+weight: 2
+tags: [service, endpoints, lesson]
+checks:
+  - name: Service shop selects app=shop
+    resource: {kind: svc, ns: lesson-debug, name: shop, expr: '.spec.selector=={"app":"shop"}'}
+  - name: shop has 2 ready endpoints
+    timeout: 60s
+    resource: {kind: endpointslices, ns: lesson-debug, selector: kubernetes.io/service-name=shop, expr: '[.items[].endpoints[]?|select(.conditions.ready)]|length==2'}
+  - name: http://shop.lesson-debug serves the nginx page
+    probe: {ns: default, url: "http://shop.lesson-debug", match: 'Welcome to nginx'}

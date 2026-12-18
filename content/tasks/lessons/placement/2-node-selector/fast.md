@@ -1,0 +1,2 @@
+- **Label:** `k label node cka-w1 disk=ssd`
+- **Edit:** `k -n lesson-sched edit deploy app`, swap `nodeName: cka-w2` for `nodeSelector: {disk: ssd}`.

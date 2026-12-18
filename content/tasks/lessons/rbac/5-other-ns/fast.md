@@ -1,0 +1,1 @@
+- **One command:** `k -n lesson-rbac-staging create rolebinding ci-bot-view --clusterrole=view --serviceaccount=lesson-rbac:ci-bot`

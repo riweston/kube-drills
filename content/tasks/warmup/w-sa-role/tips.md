@@ -1,0 +1,3 @@
+- Three `k create` commands: `sa`, `role`, `rolebinding`. `k create role -h` shows `--verb` and `--resource`.
+- A RoleBinding to a ServiceAccount takes `--serviceaccount=<ns>:<name>`.
+- Prove it: `k auth can-i list pods -n <ns> --as system:serviceaccount:<ns>:reader`.

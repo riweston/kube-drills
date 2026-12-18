@@ -1,0 +1,15 @@
+id: hl-uninstall
+title: Uninstall it
+domain: cluster-architecture
+weight: 2
+tags: [helm, lesson]
+cleanup:
+  - run: |
+      helm -n lesson-helm uninstall web >/dev/null 2>&1 || true
+      helm repo remove cka >/dev/null 2>&1 || true; as_user "helm repo remove cka >/dev/null 2>&1 || true"
+checks:
+  - name: no release web in lesson-helm
+    script: "! helm -n lesson-helm status web >/dev/null 2>&1"
+  - name: its Deployment and Service are gone
+    timeout: 30s
+    script: "! kubectl -n lesson-helm get deploy web 2>/dev/null && ! kubectl -n lesson-helm get svc web 2>/dev/null"

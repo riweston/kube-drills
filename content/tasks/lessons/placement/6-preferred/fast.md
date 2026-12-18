@@ -1,0 +1,1 @@
+- **Docs:** search **Assigning Pods to Nodes**, Cmd+F `preferredDuringScheduling`.

@@ -1,0 +1,17 @@
+id: pl-toleration
+title: Tolerate the taint
+domain: workloads-scheduling
+weight: 2
+tags: [scheduling, tolerations, lesson]
+cleanup:
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+checks:
+  - name: app tolerates dedicated=fast:NoSchedule
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: 'any(.spec.template.spec.tolerations[]?; .key=="dedicated" and .effect=="NoSchedule" and (.operator=="Exists" or .value=="fast"))'}
+  - name: taint still on cka-w1
+    resource: {kind: node, name: cka-w1, expr: 'any(.spec.taints[]?; .key=="dedicated")'}
+  - name: rollout finished, both Pods on cka-w1
+    timeout: 90s
+    resource: {kind: pod, ns: lesson-sched, selector: app=app, expr: '(.items|length)==2 and all(.items[]; .spec.nodeName=="cka-w1" and .status.phase=="Running")'}

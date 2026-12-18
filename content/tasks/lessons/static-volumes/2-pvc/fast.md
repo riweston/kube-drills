@@ -1,0 +1,2 @@
+- **Docs:** same page, copy `pv-claim.yaml`; change name, Namespace and size.
+- **Capacity:** `k -n lesson-pv get pvc pvc-logs`

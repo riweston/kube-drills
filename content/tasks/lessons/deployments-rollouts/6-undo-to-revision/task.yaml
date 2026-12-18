@@ -1,0 +1,11 @@
+id: dep-undo-to-revision
+title: Roll back to a chosen revision
+domain: workloads-scheduling
+weight: 2
+tags: [deployment, rollout, lesson]
+checks:
+  - name: web runs {{.IMG_NGINX_OLD}} again
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX_OLD}}"'}
+  - name: 4 replicas updated and ready
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.status.readyReplicas==4 and .status.updatedReplicas==4 and .status.replicas==4'}

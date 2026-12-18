@@ -1,0 +1,1 @@
+- `helm uninstall <release> -n <ns>`. Don't forget the Namespace: `helm list -A` shows releases everywhere.

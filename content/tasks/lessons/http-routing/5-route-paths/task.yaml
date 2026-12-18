@@ -1,0 +1,10 @@
+id: http-route-paths
+title: Split the route by path
+domain: services-networking
+weight: 2
+tags: [gateway-api, httproute, lesson]
+checks:
+  - name: /v2 (PathPrefix) → web-v2:80
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: lesson-http, name: web-route, expr: 'any(.spec.rules[]; any(.matches[]?; .path.type=="PathPrefix" and .path.value=="/v2") and .backendRefs[0].name=="web-v2" and .backendRefs[0].port==80)'}
+  - name: everything else → web-v1:80
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: lesson-http, name: web-route, expr: 'any(.spec.rules[]; ((.matches // [{"path":{"value":"/"}}])|any(.path.value=="/")) and .backendRefs[0].name=="web-v1" and .backendRefs[0].port==80)'}

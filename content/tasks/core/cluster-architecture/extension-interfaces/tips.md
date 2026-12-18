@@ -1,0 +1,4 @@
+- CNI: configs are in `/etc/cni/net.d/` on the node, and the runtime loads the alphabetically first one. Plugin binaries are in `/opt/cni/bin/`. Read the config with `jq . <file>`.
+- CRI: the kubelet's runtime endpoint is `containerRuntimeEndpoint` in `/var/lib/kubelet/config.yaml`. Also check the flags with `ps aux | grep kubelet`. `crictl version` shows the runtime's name and version.
+- CSI: `k get csidrivers`, `k get sc`. The default StorageClass is marked `(default)`.
+- In the docs, search **"Runtime Class"**. A RuntimeClass is just `handler:`, and the Pod sets `spec.runtimeClassName`.

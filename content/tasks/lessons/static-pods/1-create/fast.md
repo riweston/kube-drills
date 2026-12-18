@@ -1,0 +1,2 @@
+- **Manifest:** `k run web-static --image={{.IMG_NGINX}} $do > web-static.yaml`
+- **Copy:** `scp web-static.yaml cka-w1:` then `ssh cka-w1 sudo mv web-static.yaml /etc/kubernetes/manifests/`

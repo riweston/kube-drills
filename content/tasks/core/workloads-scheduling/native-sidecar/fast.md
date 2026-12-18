@@ -1,0 +1,4 @@
+- **Edit what's there:** `k -n {{.ns}} get deploy logger-app -o yaml > d.yaml`. You're only adding things, so keep the rest.
+- **Docs:** search **Sidecar Containers** and Cmd+F `restartPolicy: Always`. The example is an `initContainers` entry with a shared volume, the same shape you need.
+- **Apply:** `k replace -f d.yaml --force` replaces it in one go.
+- **Check:** `k -n {{.ns}} logs deploy/logger-app -c log-shipper`

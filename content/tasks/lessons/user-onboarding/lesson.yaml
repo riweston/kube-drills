@@ -1,0 +1,10 @@
+id: user-onboarding
+title: Onboarding a user
+blurb: Take a new user from a private key to a working, least-privilege kubeconfig.
+sections:
+  - title: A certificate
+    steps: [us-key, us-csr, us-approve]
+  - title: A kubeconfig
+    steps: [us-kubeconfig]
+  - title: Permissions
+    steps: [us-rbac]

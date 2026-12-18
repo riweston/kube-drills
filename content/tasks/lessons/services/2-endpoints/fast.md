@@ -1,0 +1,2 @@
+- **Scale:** `k -n lesson-svc scale deploy backend --replicas=3`
+- **Count:** `k -n lesson-svc describe svc backend-svc | grep Endpoints`

@@ -1,0 +1,3 @@
+- `k set resources -h` does both in one command.
+- Or `k edit deploy api` and add `resources: {requests: {...}, limits: {...}}` to the container.
+- Requests are what the scheduler reserves. Limits are the most the container may use.

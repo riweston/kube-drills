@@ -1,0 +1,4 @@
+- **Target version:** `k get nodes`
+- **Packages on cka-w2:** change the minor in `/etc/apt/sources.list.d/kubernetes.list`, then `apt-cache madison kubeadm` to pick the exact match. The docs page **Upgrading kubeadm clusters** (Cmd+F `apt-mark unhold`) has the install lines.
+- **Join line, ready-made:** run `sudo kubeadm token create --print-join-command` on cka-cp, then paste its output on cka-w2 with `sudo`.
+- **Check:** `k get nodes -w`

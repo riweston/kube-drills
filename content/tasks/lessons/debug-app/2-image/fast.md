@@ -1,0 +1,1 @@
+- **Fix:** `k -n lesson-debug set image deploy shop nginx={{.IMG_NGINX}}`

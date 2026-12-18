@@ -1,0 +1,18 @@
+id: us-rbac
+title: Let sam view one Namespace
+domain: cluster-architecture
+weight: 2
+tags: [rbac, lesson]
+cleanup:
+  - run: |
+      k delete csr sam --ignore-not-found >/dev/null
+      rm -rf /opt/course/lesson-users
+checks:
+  - name: RoleBinding sam-view → ClusterRole view for User sam
+    resource: {kind: rolebinding, ns: lesson-users, name: sam-view, expr: '.roleRef.kind=="ClusterRole" and .roleRef.name=="view" and any(.subjects[]; .kind=="User" and .name=="sam")'}
+  - name: sam's kubeconfig can list Pods in lesson-users
+    exec: {cmd: "KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl get pods"}
+  - name: sam's kubeconfig cannot list Pods in default
+    script: "! KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl get pods -n default"
+  - name: sam's kubeconfig cannot create Pods
+    script: "! KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl auth can-i create pods | grep -qx yes"

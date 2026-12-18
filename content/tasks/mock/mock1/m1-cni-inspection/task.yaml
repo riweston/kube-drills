@@ -1,0 +1,19 @@
+id: m1-cni-inspection
+title: Inspect CNI, CRI and cluster networking
+domain: services-networking
+weight: 5
+hidden: true
+tags: [cni, cri, kube-proxy]
+checks:
+  - name: cni=calico
+    file: {path: "{{.dir}}/answers", matches: '^cni= *[Cc]alico *$'}
+  - name: cni-config is the Calico conflist
+    file: {path: "{{.dir}}/answers", matches: '^cni-config= */etc/cni/net\.d/10-calico\.conflist *$'}
+  - name: pod-cidr={{.POD_CIDR}}
+    file: {path: "{{.dir}}/answers", matches: '^pod-cidr= *{{.POD_CIDR}} *$'}
+  - name: service-cidr={{.SERVICE_CIDR}}
+    file: {path: "{{.dir}}/answers", matches: '^service-cidr= *{{.SERVICE_CIDR}} *$'}
+  - name: cri-socket is containerd's
+    file: {path: "{{.dir}}/answers", matches: '^cri-socket= *(unix://)?(/var)?/run/containerd/containerd\.sock *$'}
+  - name: proxy-mode=iptables
+    file: {path: "{{.dir}}/answers", matches: '^proxy-mode= *iptables *$'}

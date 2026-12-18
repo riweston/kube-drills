@@ -1,0 +1,16 @@
+id: acc-subresources
+title: Grant access to subresources
+domain: cluster-architecture
+weight: 2
+tags: [rbac, subresources, lesson]
+checks:
+  - name: deployer can read Pod logs
+    can-i: {verb: get, resource: pods, subresource: log, ns: lesson-access, as: "system:serviceaccount:lesson-access:deployer"}
+  - name: deployer can list Pods
+    can-i: {verb: list, resource: pods, ns: lesson-access, as: "system:serviceaccount:lesson-access:deployer"}
+  - name: deployer can scale Deployments
+    can-i: {verb: patch, resource: deployments.apps, subresource: scale, ns: lesson-access, as: "system:serviceaccount:lesson-access:deployer"}
+  - name: deployer cannot exec into Pods
+    can-i: {verb: create, resource: pods, subresource: exec, ns: lesson-access, as: "system:serviceaccount:lesson-access:deployer", expect: "no"}
+  - name: deployer cannot delete Pods
+    can-i: {verb: delete, resource: pods, ns: lesson-access, as: "system:serviceaccount:lesson-access:deployer", expect: "no"}

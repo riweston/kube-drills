@@ -1,0 +1,3 @@
+- `serviceAccountName: ci-bot` in the Pod spec.
+- `k run` has no flag for it, so generate YAML with `$do` and add the line.
+- Without it, a Pod runs as the Namespace's `default` ServiceAccount, which can do almost nothing.

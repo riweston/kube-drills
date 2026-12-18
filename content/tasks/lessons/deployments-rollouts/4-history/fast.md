@@ -1,0 +1,1 @@
+- **One revision:** `k -n lesson-deploy rollout history deploy web --revision=1 | grep -i image`

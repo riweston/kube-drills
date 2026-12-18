@@ -1,0 +1,10 @@
+id: svc-dns
+title: Find it by name
+domain: services-networking
+weight: 2
+tags: [service, dns, lesson]
+checks:
+  - name: fqdn holds backend-svc.lesson-svc.svc.cluster.local
+    file: {path: "{{.dir}}/fqdn", matches: '^backend-svc\.lesson-svc\.svc\.cluster\.local\.?\s*$'}
+  - name: ip holds the ClusterIP of backend-svc
+    script: '[[ $(tr -d "[:space:]" < {{.dir}}/ip) == $(kubectl -n lesson-svc get svc backend-svc -o jsonpath="{.spec.clusterIP}") ]]'

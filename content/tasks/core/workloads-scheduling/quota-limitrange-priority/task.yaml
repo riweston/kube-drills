@@ -1,0 +1,26 @@
+id: quota-limitrange-priority
+title: ResourceQuota, LimitRange, PriorityClass
+domain: workloads-scheduling
+weight: 5
+tags: [quota, limitrange, priorityclass]
+vars:
+  ns: {default: quota-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: k delete priorityclass critical-apps --ignore-not-found >/dev/null
+cleanup:
+  - run: k delete priorityclass critical-apps --ignore-not-found >/dev/null
+checks:
+  - name: ResourceQuota compute hard limits
+    resource: {kind: resourcequota, ns: "{{.ns}}", name: compute, expr: '.spec.hard as $h | $h["requests.cpu"]=="1" and $h["requests.memory"]=="1Gi" and $h["limits.cpu"]=="2" and $h["limits.memory"]=="2Gi" and $h.pods=="10"'}
+  - name: LimitRange defaults
+    resource: {kind: limitrange, ns: "{{.ns}}", name: defaults, expr: 'any(.spec.limits[]; .type=="Container" and .defaultRequest.cpu=="100m" and .defaultRequest.memory=="128Mi" and .default.cpu=="200m" and .default.memory=="256Mi")'}
+  - name: PriorityClass critical-apps = 1000000, not global default
+    resource: {kind: priorityclass, name: critical-apps, expr: '.value==1000000 and (.globalDefault|not)'}
+  - name: important has 2 ready Pods
+    timeout: 60s
+    resource: {kind: deploy, ns: "{{.ns}}", name: important, expr: '.status.readyReplicas==2'}
+  - name: Pods run with priority 1000000
+    resource: {kind: pod, ns: "{{.ns}}", selector: app=important, expr: '(.items|length)>0 and all(.items[]; .spec.priority==1000000)'}
+  - name: Pods got the LimitRange defaults
+    resource: {kind: pod, ns: "{{.ns}}", selector: app=important, expr: '(.items|length)>0 and all(.items[]; .spec.containers[0].resources.requests.cpu=="100m")'}

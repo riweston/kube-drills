@@ -1,0 +1,3 @@
+- `k expose` can't set the nodePort. Generate YAML with `$do`, add `nodePort: 30290` to the port, and apply.
+- Every node opens the port, even nodes that run none of the Pods: try `cka-w1`, `cka-w2` and `cka-cp`.
+- A NodePort Service is also a ClusterIP Service: it still has a ClusterIP.

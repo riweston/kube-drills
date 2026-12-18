@@ -1,0 +1,11 @@
+id: mc-init
+title: Fill it with an init container
+domain: workloads-scheduling
+weight: 2
+tags: [initcontainers, volumes, lesson]
+checks:
+  - name: init container setup uses {{.IMG_BUSYBOX}} and mounts html at /work
+    resource: {kind: deploy, ns: lesson-pods, name: site, expr: 'any(.spec.template.spec.initContainers[]?; .name=="setup" and .image=="{{.IMG_BUSYBOX}}" and any(.volumeMounts[]?; .name=="html" and .mountPath=="/work"))'}
+  - name: nginx serves "hello from init"
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-pods exec deploy/site -c web -- cat /usr/share/nginx/html/index.html", equals: hello from init}

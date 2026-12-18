@@ -1,0 +1,125 @@
+# The guided path: chapters in the order to learn them. Within a chapter, a
+# lesson (lesson: <id>) builds up one topic in small steps in one attempt, or
+# short drills teach one idea each; then a final lab (final: true) pulls them
+# together, solved from memory with no tips. Levels climb up to each final and
+# start again after it. level: 1 intro (one idea), 2 core (a few ideas
+# together), 3 exam (exam-sized, several moving parts). A step is a lab (task)
+# or a timed exam (exam). optional: true marks a rarely tested step: it
+# stays on the path but doesn't count towards progress.
+title: Your CKA path
+chapters:
+  - id: workloads
+    title: Pods and Deployments
+    blurb: Run things, scale them and roll them out. Everything else builds on this.
+    steps:
+      - {task: w-pod-labels, level: 1}
+      - {lesson: deployments-rollouts, level: 1}
+      - {task: rollout-rollback, level: 2, final: true}
+      - {lesson: multi-container-pods, level: 1}
+      - {task: native-sidecar, level: 3, final: true}
+      - {lesson: daemonsets, level: 1}
+      - {task: daemonset-all-nodes, level: 2, final: true}
+
+  - id: config
+    title: Configuration and resources
+    blurb: Feed settings into Pods and keep their resource use in check.
+    steps:
+      - {lesson: config-maps-secrets, level: 1}
+      - {task: configmap-secret-mounts, level: 2, final: true}
+      - {lesson: resources-autoscaling, level: 1}
+      - {task: quota-limitrange-priority, level: 3, final: true}
+
+  - id: scheduling
+    title: Scheduling
+    blurb: Decide which node a Pod lands on, and when it won't land anywhere.
+    steps:
+      - {task: w-node-selector, level: 1}
+      - {lesson: placement, level: 1}
+      - {task: scheduling-affinity, level: 2, final: true}
+      - {lesson: static-pods, level: 1}
+      - {task: static-pod-nodeport, level: 3, final: true}
+
+  - id: networking
+    title: Services and networking
+    blurb: Reach Pods by name, route HTTP in from outside, then lock traffic down.
+    steps:
+      - {task: w-scale-expose, level: 1}
+      - {lesson: services, level: 1}
+      - {task: coredns-custom-host, level: 2}
+      - {task: services-named-ports, level: 2, final: true}
+      - {lesson: http-routing, level: 1}
+      - {task: ingress-paths, level: 2}
+      - {task: gateway-api-tls, level: 3, final: true}
+      - {lesson: network-policies, level: 1}
+      - {task: netpol-allow-lists, level: 3, final: true}
+
+  - id: storage
+    title: Storage
+    blurb: Claim storage dynamically, then wire up volumes by hand.
+    steps:
+      - {task: w-pvc-mount, level: 1}
+      - {lesson: dynamic-storage, level: 1}
+      - {task: storageclass-default, level: 2, final: true}
+      - {lesson: static-volumes, level: 1}
+      - {task: static-pv-pvc, level: 2, final: true}
+
+  - id: access
+    title: Access control
+    blurb: Who may do what. ServiceAccounts, Roles, and onboarding a human user.
+    steps:
+      - {task: w-sa-role, level: 1}
+      - {lesson: rbac, level: 1}
+      - {task: rbac-serviceaccount, level: 2, final: true}
+      - {lesson: rbac-audit, level: 1}
+      - {lesson: user-onboarding, level: 1, optional: true}
+      - {task: csr-user-onboarding, level: 3, final: true, optional: true}
+
+  - id: packaging
+    title: Packaging and extending
+    blurb: Install with Helm and Kustomize, add your own resource types, and see the plug-in interfaces.
+    steps:
+      - {lesson: kustomize, level: 1}
+      - {task: kustomize-overlay, level: 2, final: true}
+      - {lesson: helm, level: 1}
+      - {task: helm-release-lifecycle, level: 2, final: true}
+      - {lesson: extending, level: 1}
+      - {task: crd-custom-resources, level: 2, final: true}
+      - {task: extension-interfaces, level: 2}
+      - {task: helm-cluster-component, level: 3, final: true}
+
+  - id: lifecycle
+    title: Running the cluster
+    blurb: The kubeadm admin work. Back up, restore, renew, upgrade and grow the cluster.
+    steps:
+      - {task: explore-control-plane, level: 1}
+      - {lesson: node-maintenance, level: 1}
+      - {lesson: etcd-backups, level: 1}
+      - {task: etcd-backup, level: 2, final: true}
+      - {task: cert-renewal, level: 2}
+      - {task: node-prep-kubeadm, level: 2}
+      - {task: etcd-restore, level: 3}
+      - {task: upgrade-control-plane, level: 3}
+      - {task: join-outdated-node, level: 3}
+      - {task: ha-control-plane-join, level: 3}
+
+  - id: troubleshooting
+    title: Troubleshooting
+    blurb: 30% of the exam. From reading logs up to bringing a dead control plane back.
+    steps:
+      - {task: w-pod-logs, level: 1}
+      - {task: w-fix-image, level: 1}
+      - {lesson: debug-app, level: 1}
+      - {task: service-unreachable, level: 2, final: true}
+      - {lesson: debug-node, level: 1}
+      - {task: diagnostics-crictl, level: 2, final: true}
+      - {task: broken-scheduler, level: 2}
+      - {task: broken-kubelet, level: 3}
+      - {task: broken-apiserver, level: 3}
+
+  - id: exam
+    title: Exam practice
+    blurb: Put it together against the clock, gentlest first.
+    steps:
+      - {exam: warmup, level: 1}
+      - {exam: starter, level: 2}
+      - {exam: mock1, level: 3}

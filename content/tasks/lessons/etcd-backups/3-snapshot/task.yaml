@@ -1,0 +1,11 @@
+id: et-snapshot
+title: Take a snapshot
+domain: cluster-architecture
+weight: 2
+tags: [etcd, backup, lesson]
+checks:
+  - name: snapshot.db is a valid etcd snapshot
+    exec: {cmd: "etcdutl snapshot status {{.dir}}/snapshot.db -w json | jq -e '.revision > 0'"}
+  - name: keys file holds the snapshot's key count
+    script: |
+      [[ $(tr -d '[:space:]' < {{.dir}}/keys) == $(etcdutl snapshot status {{.dir}}/snapshot.db -w json | jq '.totalKey') ]]

@@ -1,0 +1,2 @@
+- **Generate the rule:** `k create role x --verb=create,get,list,update,delete --resource=deployments $do`, copy its rule.
+- **Edit:** `k -n lesson-rbac edit role ci-bot-role`, paste it under `rules`.

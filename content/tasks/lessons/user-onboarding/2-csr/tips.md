@@ -1,0 +1,3 @@
+- Copy the CSR example from the docs page **Certificates and Certificate Signing Requests**.
+- `spec.request` is the whole `.csr` file, base64-encoded on one line: `base64 -w0 sam.csr`.
+- CSRs are cluster-wide: no Namespace.

@@ -1,0 +1,13 @@
+id: res-limitrange
+title: Default resources with a LimitRange
+domain: workloads-scheduling
+weight: 2
+tags: [limitrange, resources, lesson]
+checks:
+  - name: LimitRange defaults sets container defaults
+    resource: {kind: limitrange, ns: lesson-resources, name: defaults, expr: 'any(.spec.limits[]; .type=="Container" and .defaultRequest.cpu=="50m" and .defaultRequest.memory=="32Mi" and .default.cpu=="100m" and .default.memory=="64Mi")'}
+  - name: Pod scratch got the defaults
+    resource: {kind: pod, ns: lesson-resources, name: scratch, expr: '.spec.containers[0].resources as $r | $r.requests.cpu=="50m" and $r.requests.memory=="32Mi" and $r.limits.cpu=="100m" and $r.limits.memory=="64Mi"'}
+  - name: scratch is Running
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-resources, name: scratch, expr: '.status.phase=="Running"'}

@@ -1,0 +1,4 @@
+- `k auth can-i <verb> <resource> -n <ns> --as system:serviceaccount:<ns>:<name>` answers one question.
+- `k auth can-i --list -n lesson-access --as ...` lists everything the account may do there.
+- Or read the rules: `k -n lesson-access describe rolebinding,role`.
+- `can-i` prints `yes` or `no`, so its output can go straight into a file.

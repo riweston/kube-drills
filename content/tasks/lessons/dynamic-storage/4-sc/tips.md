@@ -1,0 +1,2 @@
+- Quickest start: `k get sc local-path -o yaml`, then strip it down and change the name and reclaimPolicy.
+- `provisioner`, `reclaimPolicy` and `volumeBindingMode` are top-level fields, not under `spec`.

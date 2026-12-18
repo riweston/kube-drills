@@ -1,0 +1,1 @@
+- **Two commands:** `k uncordon cka-w2`, then `k -n lesson-nodes rollout restart deploy web`.

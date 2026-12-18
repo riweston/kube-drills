@@ -1,0 +1,1 @@
+- **Edit:** `LOG_LEVEL=debug` in `overlays/prod/kustomization.yaml`, then `k apply -k /opt/course/lesson-kustomize/overlays/prod`.

@@ -1,0 +1,4 @@
+- In the docs, search **"Upgrading kubeadm clusters"** and follow it in order. It's long, but you can copy from it.
+- The order: switch the repo version → upgrade the kubeadm package → `kubeadm upgrade plan` → `kubeadm upgrade apply v<x.y.z>` → drain → upgrade kubelet and kubectl → `systemctl daemon-reload && systemctl restart kubelet` → uncordon.
+- `apt-cache madison kubeadm` lists exact patch versions. Remember `apt-mark unhold` and `hold`.
+- Draining a node that runs DaemonSets needs `--ignore-daemonsets`.

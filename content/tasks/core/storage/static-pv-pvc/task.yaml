@@ -1,0 +1,26 @@
+id: static-pv-pvc
+title: Static PV + PVC + Deployment
+domain: storage
+weight: 4
+tags: [pv, pvc, hostpath]
+vars:
+  ns: {default: pv-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: k delete pv pv-logs --ignore-not-found >/dev/null
+cleanup:
+  - run: |
+      k delete ns {{.ns}} --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv pv-logs --ignore-not-found >/dev/null
+checks:
+  - name: pv-logs is 1Gi RWO hostPath /srv/pv-logs, class manual, Retain
+    resource: {kind: pv, name: pv-logs, expr: '.spec.capacity.storage=="1Gi" and .spec.hostPath.path=="/srv/pv-logs" and .spec.storageClassName=="manual" and .spec.persistentVolumeReclaimPolicy=="Retain" and (.spec.accessModes|index("ReadWriteOnce"))!=null'}
+  - name: pvc-logs Bound to pv-logs
+    timeout: 30s
+    resource: {kind: pvc, ns: "{{.ns}}", name: pvc-logs, expr: '.status.phase=="Bound" and .spec.volumeName=="pv-logs"'}
+  - name: log-writer ready
+    timeout: 60s
+    resource: {kind: deploy, ns: "{{.ns}}", name: log-writer, expr: '.status.readyReplicas==1'}
+  - name: mounted at /logs and writing
+    timeout: 20s
+    exec: {cmd: "kubectl -n {{.ns}} exec deploy/log-writer -- cat /logs/out.log", matches: '[0-9]'}

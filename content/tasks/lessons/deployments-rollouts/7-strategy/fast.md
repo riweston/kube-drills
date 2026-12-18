@@ -1,0 +1,2 @@
+- **Patch:** `k -n lesson-deploy patch deploy web -p '{"spec":{"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0}}}}'`
+- **Docs:** search **Deployments**, Cmd+F `maxUnavailable`.

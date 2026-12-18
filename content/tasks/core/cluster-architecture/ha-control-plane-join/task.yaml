@@ -1,0 +1,41 @@
+id: ha-control-plane-join
+title: "HA control plane: prepare to join a second control-plane node"
+domain: cluster-architecture
+weight: 5
+tags: [kubeadm, ha, control-plane]
+setup:
+  - run: k -n kube-system delete secret kubeadm-certs --ignore-not-found >/dev/null
+cleanup:
+  - run: k -n kube-system delete secret kubeadm-certs --ignore-not-found >/dev/null
+checks:
+  - name: control-plane certificates uploaded (Secret kube-system/kubeadm-certs)
+    resource: {kind: secret, ns: kube-system, name: kubeadm-certs, expr: '(.data|length)>=8'}
+  - name: "{{.dir}}/certificate-key holds a 64-hex-digit key"
+    file: {path: "{{.dir}}/certificate-key", matches: '^\s*[0-9a-f]{64}\s*$'}
+  - name: the certificate key decrypts the uploaded certificates
+    script: |
+      key=$(tr -d '[:space:]' < {{.dir}}/certificate-key)
+      python3 - "$key" <<'PY'
+      import base64, subprocess, sys
+      key = bytes.fromhex(sys.argv[1])
+      blob = base64.b64decode(subprocess.check_output(
+          ["kubectl", "-n", "kube-system", "get", "secret", "kubeadm-certs", "-o", "jsonpath={.data.ca\\.key}"]))
+      from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+      nonce, ct = blob[:12], blob[12:]
+      AESGCM(key).decrypt(nonce, ct, None)
+      PY
+  - name: "{{.dir}}/join-control-plane.sh is a complete control-plane join command"
+    file:
+      path: "{{.dir}}/join-control-plane.sh"
+      matches: '(?m)^\s*(sudo\s+)?kubeadm join cka-cp:6443\b.*--token\s+[a-z0-9]{6}\.[a-z0-9]{16}\b.*--discovery-token-ca-cert-hash\s+sha256:[0-9a-f]{64}\b.*--control-plane\b.*--certificate-key\s+[0-9a-f]{64}'
+  - name: the join command's token, CA hash and certificate key are valid for this cluster
+    script: |
+      f={{.dir}}/join-control-plane.sh
+      tok=$(grep -oE -- '--token\s+\S+' $f | awk '{print $2}' | head -1)
+      hash=$(grep -oE -- 'sha256:[0-9a-f]{64}' $f | head -1)
+      key=$(grep -oE -- '--certificate-key\s+\S+' $f | awk '{print $2}' | head -1)
+      want=sha256:$(openssl x509 -pubkey -in /etc/kubernetes/pki/ca.crt | openssl rsa -pubin -outform der 2>/dev/null | openssl dgst -sha256 -hex | sed 's/^.* //')
+      [[ $hash == "$want" ]] && kubeadm token list -o jsonpath='{.token}{"\n"}' 2>/dev/null | grep -qx "$tok" &&
+        [[ $key == "$(tr -d '[:space:]' < {{.dir}}/certificate-key)" ]]
+  - name: "{{.dir}}/endpoint is the cluster's controlPlaneEndpoint"
+    file: {path: "{{.dir}}/endpoint", equals: "cka-cp:6443"}

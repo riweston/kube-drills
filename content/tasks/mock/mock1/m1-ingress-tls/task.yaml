@@ -1,0 +1,25 @@
+id: m1-ingress-tls
+title: Ingress with TLS
+domain: services-networking
+weight: 6
+hidden: true
+tags: [ingress, tls]
+setup:
+  - namespaces: [m1-ing]
+  - run: |
+      k -n m1-ing create deploy ui --image={{.IMG_NGINX}} >/dev/null; k -n m1-ing expose deploy ui --port=80 >/dev/null
+      k -n m1-ing create deploy api --image={{.IMG_HTTPD}} >/dev/null; k -n m1-ing expose deploy api --port=8080 --target-port=80 >/dev/null
+      openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=portal.cka.local" -keyout {{.dir}}/tls.key -out {{.dir}}/tls.crt >/dev/null 2>&1
+      chmod 644 {{.dir}}/tls.*
+  - apply: ../../../../lib/ingressclass.yaml
+checks:
+  - name: Secret portal-tls is kubernetes.io/tls
+    resource: {kind: secret, ns: m1-ing, name: portal-tls, expr: '.type=="kubernetes.io/tls"'}
+  - name: TLS for portal.cka.local
+    resource: {kind: ingress, ns: m1-ing, name: portal, expr: 'any(.spec.tls[]?; .secretName=="portal-tls" and (.hosts|index("portal.cka.local"))!=null)'}
+  - name: class nginx, host portal.cka.local
+    resource: {kind: ingress, ns: m1-ing, name: portal, expr: '.spec.ingressClassName=="nginx" and .spec.rules[0].host=="portal.cka.local"'}
+  - name: / → ui:80
+    resource: {kind: ingress, ns: m1-ing, name: portal, expr: 'any(.spec.rules[0].http.paths[]; .path=="/" and .pathType=="Prefix" and .backend.service.name=="ui" and .backend.service.port.number==80)'}
+  - name: /api → api:8080
+    resource: {kind: ingress, ns: m1-ing, name: portal, expr: 'any(.spec.rules[0].http.paths[]; .path=="/api" and .pathType=="Prefix" and .backend.service.name=="api" and .backend.service.port.number==8080)'}

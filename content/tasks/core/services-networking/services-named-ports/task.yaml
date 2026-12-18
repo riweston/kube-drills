@@ -1,0 +1,25 @@
+id: services-named-ports
+title: Services, named ports, DNS
+domain: services-networking
+weight: 4
+tags: [service, dns, nodeport]
+vars:
+  ns: {default: svc-lab}
+  nodeport: {choices: ["30519", "31519", "32019"]}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - apply: backend.yaml
+checks:
+  - name: backend-svc port 8080 → targetPort http
+    resource: {kind: svc, ns: "{{.ns}}", name: backend-svc, expr: '.spec.type=="ClusterIP" and .spec.ports[0].port==8080 and .spec.ports[0].targetPort=="http"'}
+  - name: backend-svc has 2 endpoints
+    timeout: 30s
+    resource: {kind: endpointslices, ns: "{{.ns}}", selector: kubernetes.io/service-name=backend-svc, expr: '[.items[].endpoints[]?]|length==2'}
+  - name: http://backend-svc.{{.ns}}:8080 works in-cluster
+    probe: {ns: "{{.ns}}", url: "http://backend-svc.{{.ns}}:8080", match: 'It works'}
+  - name: backend-np answers on cka-w1:{{.nodeport}}
+    exec: {cmd: "curl -fs -m 5 http://cka-w1:{{.nodeport}}", matches: 'It works'}
+  - name: ip file holds the ClusterIP
+    script: '[[ $(tr -d "[:space:]" < {{.dir}}/ip) == $(kubectl -n {{.ns}} get svc backend-svc -o jsonpath="{.spec.clusterIP}") ]]'
+  - name: fqdn file holds backend-svc.{{.ns}}.svc.cluster.local
+    file: {path: "{{.dir}}/fqdn", matches: '^backend-svc\.{{.ns}}\.svc\.cluster\.local\.?\s*$'}

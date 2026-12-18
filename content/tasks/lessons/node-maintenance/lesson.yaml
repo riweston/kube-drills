@@ -1,0 +1,10 @@
+id: node-maintenance
+title: Node maintenance
+blurb: Take a worker out of service without downtime, put it back, and prepare for a new node to join.
+sections:
+  - title: Take a node out
+    steps: [nm-cordon, nm-drain]
+  - title: Put it back
+    steps: [nm-uncordon]
+  - title: Add a node
+    steps: [nm-join]

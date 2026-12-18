@@ -1,0 +1,10 @@
+id: helm
+title: Helm
+blurb: Take one release from install through upgrade and rollback to uninstall, and render a chart without installing it.
+sections:
+  - title: Install
+    steps: [hl-install]
+  - title: Upgrade and roll back
+    steps: [hl-upgrade, hl-rollback]
+  - title: Render and remove
+    steps: [hl-template, hl-uninstall]

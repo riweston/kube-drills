@@ -1,0 +1,17 @@
+id: m1-frontend-unreachable
+title: "Troubleshoot: frontend unreachable"
+domain: troubleshooting
+weight: 11
+hidden: true
+tags: [service, networkpolicy]
+setup:
+  - namespaces: [m1-shop]
+  - apply: broken.yaml
+checks:
+  - name: NetworkPolicy default-deny still in place
+    resource: {kind: netpol, ns: m1-shop, name: default-deny}
+  - name: Service frontend has 2 endpoints
+    timeout: 30s
+    resource: {kind: endpointslices, ns: m1-shop, selector: kubernetes.io/service-name=frontend, expr: '[.items[].endpoints[]?]|length==2'}
+  - name: http://frontend.m1-shop serves nginx from another Namespace
+    probe: {ns: default, url: "http://frontend.m1-shop", match: 'Welcome to nginx'}

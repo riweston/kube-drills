@@ -1,0 +1,3 @@
+- `envFrom` sits next to `env` in the container and takes a list of `configMapRef` (or `secretRef`).
+- Each key becomes a variable with the same name, so `APP_MODE` and `APP_COLOR` both appear.
+- `env` and `envFrom` work side by side. If a name is in both, `env` wins.

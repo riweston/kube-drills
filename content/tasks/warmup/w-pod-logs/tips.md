@@ -1,0 +1,1 @@
+- `k logs <pod>` prints everything; pipe it through `grep` and redirect with `>`.

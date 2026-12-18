@@ -1,0 +1,2 @@
+- **Image:** `k -n lesson-deploy set image deploy/web nginx={{.IMG_NGINX}}`
+- **Annotation:** `k -n lesson-deploy annotate deploy web kubernetes.io/change-cause="upgrade to 1.27"`

@@ -1,0 +1,1 @@
+- **Docs:** search **HTTPRoute**, copy the first example; set `parentRefs`, `hostnames` and `backendRefs`.

@@ -1,0 +1,17 @@
+id: pl-preferred
+title: Prefer without requiring
+domain: workloads-scheduling
+weight: 2
+tags: [scheduling, affinity, lesson]
+cleanup:
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+checks:
+  - name: app prefers disk=nvme with weight 80
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: 'any(.spec.template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[]?; .weight==80 and any(.preference.matchExpressions[]; .key=="disk" and .operator=="In" and .values==["nvme"]))'}
+  - name: the required rule is still there
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: 'any(.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[]; .key=="disk")'}
+  - name: 4 Pods running
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: '.status.readyReplicas==4 and .status.updatedReplicas==4 and .status.replicas==4'}

@@ -1,0 +1,3 @@
+- There's no `k create pvc`. Copy the PVC example from the docs (search **Persistent Volumes**).
+- Leave out `storageClassName` and the cluster fills in the default one: `k get sc` shows `(default)`.
+- `k -n lesson-dyn describe pvc data`: the event says it's *waiting for first consumer*.

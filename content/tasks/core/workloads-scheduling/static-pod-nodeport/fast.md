@@ -1,0 +1,5 @@
+- **Generate the Pod:** `k run {{.name}} --image={{.IMG_NGINX}} --labels=tier=static $do > {{.name}}.yaml`. Add `resources: {requests: {cpu: 10m}}` (or `k explain pod.spec.containers.resources`).
+- **Make it static:** `scp {{.name}}.yaml cka-w1:`, then on cka-w1 `sudo cp {{.name}}.yaml /etc/kubernetes/manifests/`. The kubelet starts it on its own.
+- **Expose the mirror Pod:** `k expose pod {{.name}}-cka-w1 --name={{.name}}-svc --type=NodePort --port=80 $do > s.yaml`. Add `nodePort: {{.port}}` under the port.
+- **Docs:** search **Service** and Cmd+F `nodePort:`.
+- **Check:** `curl -s http://cka-w1:{{.port}} | head -4`

@@ -1,0 +1,29 @@
+id: m1-user-certificate
+title: User certificate + cluster-wide read access
+domain: cluster-architecture
+weight: 7
+hidden: true
+tags: [csr, rbac, kubeconfig]
+setup:
+  - run: |
+      k delete csr ops-bob --ignore-not-found >/dev/null
+      k delete clusterrole node-reader --ignore-not-found >/dev/null
+      k delete clusterrolebinding ops-bob-node-reader --ignore-not-found >/dev/null
+cleanup:
+  - run: |
+      k delete csr ops-bob --ignore-not-found >/dev/null
+      k delete clusterrole node-reader --ignore-not-found >/dev/null
+      k delete clusterrolebinding ops-bob-node-reader --ignore-not-found >/dev/null
+checks:
+  - name: CSR ops-bob approved and issued
+    resource: {kind: csr, name: ops-bob, expr: 'any(.status.conditions[]?; .type=="Approved") and ((.status.certificate // "")|length>0)'}
+  - name: certificate has O=ops, CN=ops-bob
+    exec: {cmd: "openssl x509 -in {{.dir}}/bob.crt -noout -subject", matches: 'O *= *ops.*CN *= *ops-bob'}
+  - name: ClusterRole node-reader can get/list/watch nodes
+    resource: {kind: clusterrole, name: node-reader, expr: 'any(.rules[]; (.resources|index("nodes"))!=null and ((.verbs|sort)==["get","list","watch"]))'}
+  - name: bound to Group ops
+    resource: {kind: clusterrolebinding, name: ops-bob-node-reader, expr: '.roleRef.name=="node-reader" and any(.subjects[]; .kind=="Group" and .name=="ops")'}
+  - name: the kubeconfig can list nodes
+    exec: {cmd: "KUBECONFIG={{.dir}}/kubeconfig kubectl get nodes"}
+  - name: the kubeconfig cannot list Pods
+    script: "! KUBECONFIG={{.dir}}/kubeconfig kubectl get pods -A"

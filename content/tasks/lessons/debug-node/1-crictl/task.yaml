@@ -1,0 +1,24 @@
+id: nd-crictl
+title: Find a container with crictl
+domain: troubleshooting
+weight: 2
+tags: [crictl, cri, lesson]
+setup:
+  - namespaces: [lesson-node]
+  - run: |
+      on $W1 "systemctl enable --now kubelet >/dev/null 2>&1"
+      k -n lesson-node run ticker --image={{.IMG_BUSYBOX}} --overrides='{"spec":{"nodeName":"cka-w1"}}' \
+        --command -- sh -c 'while true; do echo tick; sleep 5; done' >/dev/null
+      wait_ready lesson-node run=ticker 90s
+cleanup:
+  - run: |
+      on $W1 "systemctl enable --now kubelet >/dev/null 2>&1"
+      wait_node $W1 120s || true
+checks:
+  - name: container-id is ticker's container
+    script: |
+      id=$(tr -d '[:space:]' < {{.dir}}/container-id)
+      want=$(kubectl -n lesson-node get pod ticker -o jsonpath='{.status.containerStatuses[0].containerID}' | sed 's#.*://##')
+      [[ ${#id} -ge 12 && $want == "$id"* ]]
+  - name: logs holds the container's output
+    file: {path: "{{.dir}}/logs", matches: 'tick'}

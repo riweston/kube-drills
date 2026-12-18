@@ -1,0 +1,1 @@
+- **Docs:** search **Network Policies**, copy the example; keep `podSelector`, one `from` and `ports`.

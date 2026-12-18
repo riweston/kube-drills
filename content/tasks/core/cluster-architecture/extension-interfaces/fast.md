@@ -1,0 +1,4 @@
+- **CNI:** on cka-w1, `ls /etc/cni/net.d/`, then `sudo cat` the first file. Read `"type"` from the first plugin and from `ipam`.
+- **CRI:** on cka-w1, `sudo grep -i runtime /var/lib/kubelet/config.yaml`. Then `sudo crictl version` gives the name and version.
+- **CSI:** `k get csidrivers` (count the rows) and `k get sc` (the `(default)` one's PROVISIONER).
+- **RuntimeClass:** in the docs, search **Runtime Class** and Cmd+F `handler:`. Pod: `k -n {{.ns}} run app --image={{.IMG_NGINX}} $do > p.yaml`, then add `runtimeClassName: {{.rc}}`.

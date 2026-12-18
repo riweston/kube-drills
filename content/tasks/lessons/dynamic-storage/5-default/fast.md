@@ -1,0 +1,1 @@
+- **Two commands:** `k annotate sc local-path storageclass.kubernetes.io/is-default-class=false --overwrite`, then `=true` on `bulk`.

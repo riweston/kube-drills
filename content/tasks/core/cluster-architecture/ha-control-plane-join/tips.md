@@ -1,0 +1,4 @@
+- In the docs, search **"Creating Highly Available Clusters with kubeadm"**. It has both commands you need.
+- `kubeadm init phase upload-certs --upload-certs` prints the certificate key on its last line.
+- `kubeadm token create --print-join-command` takes `--certificate-key <key>` and then prints the control-plane join command for you.
+- How the cluster was set up: `k -n kube-system get cm kubeadm-config -o yaml`, which shows `controlPlaneEndpoint`.

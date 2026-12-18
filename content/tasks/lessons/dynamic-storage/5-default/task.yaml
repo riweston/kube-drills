@@ -1,0 +1,14 @@
+id: dyn-default
+title: Make it the default
+domain: storage
+weight: 2
+tags: [storageclass, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-dyn --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="bulk")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc bulk --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: bulk is the only default StorageClass
+    resource: {kind: sc, expr: '[.items[]|select(.metadata.annotations["storageclass.kubernetes.io/is-default-class"]=="true")|.metadata.name]==["bulk"]'}

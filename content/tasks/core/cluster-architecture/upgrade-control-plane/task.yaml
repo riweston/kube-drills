@@ -1,0 +1,19 @@
+id: upgrade-control-plane
+title: Upgrade the control plane one minor version
+domain: cluster-architecture
+weight: 8
+tags: [kubeadm, upgrade]
+selftest: false
+warn: "One-way: afterwards the cluster stays on the new minor. Use ./cka env rebuild on the Mac to go back."
+checks:
+  - name: kubeadm on cka-cp is v{{.K8S_NEXT}}.x
+    exec: {cmd: "kubeadm version -o short", matches: '^v{{.K8S_NEXT}}\.'}
+  - name: kube-apiserver runs v{{.K8S_NEXT}}.x
+    exec: {cmd: "grep -q 'kube-apiserver:v{{.K8S_NEXT}}' /etc/kubernetes/manifests/kube-apiserver.yaml"}
+  - name: node cka-cp kubelet reports v{{.K8S_NEXT}}.x
+    resource: {kind: node, name: cka-cp, expr: '.status.nodeInfo.kubeletVersion|startswith("v{{.K8S_NEXT}}.")'}
+  - name: cka-cp is Ready and not cordoned
+    timeout: 60s
+    resource: {kind: node, name: cka-cp, expr: '(.spec.unschedulable|not) and any(.status.conditions[]; .type=="Ready" and .status=="True")'}
+  - name: cka-w1 not upgraded
+    resource: {kind: node, name: cka-w1, expr: '.status.nodeInfo.kubeletVersion|startswith("v{{.K8S_VERSION}}.")'}

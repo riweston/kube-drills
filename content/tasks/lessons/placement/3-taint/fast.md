@@ -1,0 +1,2 @@
+- **Taint:** `k taint node cka-w1 dedicated=fast:NoSchedule`
+- **Why:** `k -n lesson-sched describe pod <pending> | tail -3`

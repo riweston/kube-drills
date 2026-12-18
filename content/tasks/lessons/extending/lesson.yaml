@@ -1,0 +1,8 @@
+id: extending
+title: Extending the cluster
+blurb: Explore a CustomResourceDefinition, create its objects and see its schema push back, then pick a container runtime per Pod.
+sections:
+  - title: Custom resources
+    steps: [ext-explore, ext-create, ext-validate]
+  - title: Runtimes
+    steps: [ext-runtimeclass]

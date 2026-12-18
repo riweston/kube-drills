@@ -1,0 +1,10 @@
+id: dep-history
+title: Read the rollout history
+domain: workloads-scheduling
+weight: 2
+tags: [deployment, rollout, lesson]
+checks:
+  - name: revision file says 1
+    file: {path: "{{.dir}}/revision", equals: "1"}
+  - name: web still runs {{.IMG_NGINX}}
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}"'}

@@ -1,0 +1,3 @@
+- `k -n lesson-http edit ingress web` and copy the existing path entry under `paths:`.
+- The longest matching prefix wins, so `/v2/...` goes to `web-v2` and everything else to `web-v1`.
+- `k annotate` adds the annotation.

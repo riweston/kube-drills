@@ -1,0 +1,10 @@
+id: network-policies
+title: NetworkPolicies
+blurb: Lock down a three-tier app one policy at a time, from a single allow rule to default deny across Namespaces.
+sections:
+  - title: First policy
+    steps: [np-first]
+  - title: Default deny
+    steps: [np-deny-all]
+  - title: Allow lists
+    steps: [np-db, np-namespace]

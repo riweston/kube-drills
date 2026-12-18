@@ -1,0 +1,12 @@
+id: cms-live-update
+title: What happens when a ConfigMap changes
+domain: workloads-scheduling
+weight: 2
+tags: [configmap, lesson]
+checks:
+  - name: app-config has APP_COLOR=green
+    resource: {kind: configmap, ns: lesson-config, name: app-config, expr: '.data.APP_COLOR=="green"'}
+  - name: env holds what the environment variable still says (blue)
+    file: {path: "{{.dir}}/env", equals: blue}
+  - name: file holds what the mounted file says now (green)
+    file: {path: "{{.dir}}/file", equals: green}

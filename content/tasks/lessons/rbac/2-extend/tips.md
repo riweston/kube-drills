@@ -1,0 +1,3 @@
+- `k -n lesson-rbac edit role ci-bot-role` and add a second entry under `rules`.
+- Deployments are in API group `apps`, Pods in the core group `""`. `k api-resources | grep deploy` shows it.
+- The RoleBinding doesn't change: it points at the Role, so the new rule applies at once.

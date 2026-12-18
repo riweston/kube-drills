@@ -1,0 +1,2 @@
+- **All at once:** `k auth can-i --list -n lesson-access --as system:serviceaccount:lesson-access:reporter`
+- **One answer to a file:** `k auth can-i list secrets -n default --as system:serviceaccount:lesson-access:reporter > {{.dir}}/default-secrets`

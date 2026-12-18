@@ -1,0 +1,1 @@
+- **One command:** `k -n lesson-deploy create deploy web --image={{.IMG_NGINX_OLD}} --replicas=2`

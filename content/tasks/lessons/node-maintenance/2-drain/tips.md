@@ -1,0 +1,4 @@
+- `k drain` cordons (already done) and then evicts the Pods, which their controllers recreate elsewhere.
+- It refuses to go on without `--ignore-daemonsets`: DaemonSet Pods would just come straight back.
+- `--delete-emptydir-data` is needed when a Pod has an emptyDir: its data is lost.
+- Drain respects PodDisruptionBudgets, so it may wait.

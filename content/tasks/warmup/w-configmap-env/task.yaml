@@ -1,0 +1,16 @@
+id: w-configmap-env
+title: Pass a ConfigMap value as an environment variable
+domain: workloads-scheduling
+weight: 3
+hidden: true
+tags: [configmap, env, warmup]
+setup:
+  - namespaces: [wu-config]
+checks:
+  - name: ConfigMap app-config has MODE=production
+    resource: {kind: cm, ns: wu-config, name: app-config, expr: '.data.MODE=="production"'}
+  - name: Pod app takes MODE from app-config
+    resource: {kind: pod, ns: wu-config, name: app, expr: 'any(.spec.containers[0].env[]?; .name=="MODE" and .valueFrom.configMapKeyRef.name=="app-config") or any(.spec.containers[0].envFrom[]?; .configMapRef.name=="app-config")'}
+  - name: MODE is production inside the container
+    timeout: 60s
+    exec: {cmd: "kubectl -n wu-config exec app -- printenv MODE", equals: production}

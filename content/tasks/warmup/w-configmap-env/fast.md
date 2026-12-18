@@ -1,0 +1,4 @@
+- **ConfigMap:** `k -n wu-config create cm app-config --from-literal=MODE=production`
+- **Pod skeleton:** `k -n wu-config run app --image={{.IMG_BUSYBOX}} $do --command -- sleep 3600 > p.yaml`
+- **Docs:** search **Configure a Pod to Use a ConfigMap** and Cmd+F `configMapKeyRef`. Copy the `env:` block into `p.yaml`.
+- **Check:** `k -n wu-config exec app -- env | grep MODE`

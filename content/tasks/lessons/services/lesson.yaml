@@ -1,0 +1,10 @@
+id: services
+title: Services
+blurb: Put one Service in front of a Deployment, watch its endpoints, find it by name, then open it to the outside.
+sections:
+  - title: Inside the cluster
+    steps: [svc-clusterip, svc-endpoints]
+  - title: By name
+    steps: [svc-dns]
+  - title: From outside
+    steps: [svc-nodeport]

@@ -1,0 +1,28 @@
+id: acc-fix-group
+title: Fix a rule in the wrong API group
+domain: cluster-architecture
+weight: 2
+tags: [rbac, troubleshooting, lesson]
+setup:
+  - run: |
+      k -n lesson-access create sa cleaner >/dev/null
+      k apply -f - >/dev/null <<'YAML'
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: cleaner, namespace: lesson-access}
+      rules:
+        - {apiGroups: [apps], resources: [pods], verbs: [get, list, delete]}
+      ---
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: cleaner, namespace: lesson-access}
+      roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: cleaner}
+      subjects: [{kind: ServiceAccount, name: cleaner, namespace: lesson-access}]
+      YAML
+checks:
+  - name: cleaner can delete Pods
+    can-i: {verb: delete, resource: pods, ns: lesson-access, as: "system:serviceaccount:lesson-access:cleaner"}
+  - name: cleaner can list Pods
+    can-i: {verb: list, resource: pods, ns: lesson-access, as: "system:serviceaccount:lesson-access:cleaner"}
+  - name: cleaner still cannot delete Deployments
+    can-i: {verb: delete, resource: deployments.apps, ns: lesson-access, as: "system:serviceaccount:lesson-access:cleaner", expect: "no"}

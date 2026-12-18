@@ -1,0 +1,2 @@
+- **Skeleton:** `k -n lesson-rbac run bot --image={{.IMG_BUSYBOX}} $do -- sleep 1d > bot.yaml`
+- **Edit:** add `serviceAccountName: ci-bot` under `spec:`, then apply.

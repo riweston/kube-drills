@@ -1,0 +1,15 @@
+id: ext-validate
+title: See the schema push back
+domain: cluster-architecture
+weight: 2
+tags: [crd, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-ext --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete crd notes.drill.cka.io --ignore-not-found >/dev/null 2>&1 || true
+      k delete runtimeclass lesson-runc --ignore-not-found >/dev/null 2>&1 || true
+checks:
+  - name: error file holds the API server's rejection
+    file: {path: "{{.dir}}/error", matches: '(?i)priority.*(less than or equal|5)'}
+  - name: Note urgent has priority 5 and is pinned
+    resource: {kind: notes.drill.cka.io, ns: lesson-ext, name: urgent, expr: '.spec.priority==5 and .spec.pinned==true and (.spec.text|length)>0'}

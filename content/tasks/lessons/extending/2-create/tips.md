@@ -1,0 +1,2 @@
+- Write the YAML by hand: `apiVersion`, `kind`, `metadata`, and `spec` with the fields you found.
+- There's no `k create note`: `k create` only knows built-in kinds.

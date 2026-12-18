@@ -1,0 +1,3 @@
+- All three have `k create` commands: `k create sa`, `k create role -h`, `k create rolebinding -h`.
+- `--serviceaccount` takes `<namespace>:<name>`.
+- A ServiceAccount's username is `system:serviceaccount:<namespace>:<name>`. Use it with `--as` to test.

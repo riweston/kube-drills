@@ -1,0 +1,3 @@
+- `k -n lesson-debug describe pod <name>`: the Events at the bottom say why it's Pending.
+- `"50"` means 50 whole CPUs. Millicores need the `m`: `50m`.
+- `k set resources deploy shop --requests=cpu=50m`, or `k edit`.

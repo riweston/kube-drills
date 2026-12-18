@@ -1,0 +1,3 @@
+- `systemctl status kubelet` on the node shows whether it runs (`active`) and starts at boot (`enabled`).
+- `systemctl start` fixes it until the next reboot. `enable --now` fixes both.
+- When it won't start, `journalctl -u kubelet -n 50` shows why.

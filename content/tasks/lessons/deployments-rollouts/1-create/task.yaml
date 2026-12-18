@@ -1,0 +1,13 @@
+id: dep-create
+title: Create a Deployment
+domain: workloads-scheduling
+weight: 2
+tags: [deployment, lesson]
+setup:
+  - namespaces: [lesson-deploy]
+checks:
+  - name: Deployment web runs {{.IMG_NGINX_OLD}}
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX_OLD}}"'}
+  - name: 2 replicas ready
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.replicas==2 and .status.readyReplicas==2'}

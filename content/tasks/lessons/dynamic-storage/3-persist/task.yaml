@@ -1,0 +1,19 @@
+id: dyn-persist
+title: Outlive the Pod
+domain: storage
+weight: 2
+tags: [pvc, volumes, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-dyn --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="bulk")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc bulk --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: Pod reader mounts data at /data
+    resource: {kind: pod, ns: lesson-dyn, name: reader, expr: 'any(.spec.volumes[]?; .persistentVolumeClaim.claimName=="data")'}
+  - name: writer is gone
+    script: "! kubectl -n lesson-dyn get pod writer 2>/dev/null"
+  - name: reader still sees hello
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-dyn exec reader -- cat /data/hello", equals: hello}

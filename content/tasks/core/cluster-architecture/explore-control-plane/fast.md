@@ -1,0 +1,5 @@
+- **Static Pods:** `sudo grep staticPodPath /var/lib/kubelet/config.yaml`
+- **etcd tag:** `k -n kube-system get pod -o wide | grep etcd`, then `k -n kube-system describe pod etcd-cka-cp | grep Image:`
+- **Service CIDR:** `sudo grep service-cluster-ip-range /etc/kubernetes/manifests/kube-apiserver.yaml`
+- **Kubelet config on any node:** `ps aux | grep kubelet` shows `--config=...`.
+- The manifests in `/etc/kubernetes/manifests/` hold most "where is X" answers. `ls` them first.

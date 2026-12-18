@@ -1,0 +1,4 @@
+- `sudo -i` first: the manifests and kubelet files are only readable by root.
+- The kubelet's settings: `systemctl cat kubelet` shows its flags, including `--config`, and that file has `staticPodPath`.
+- Control-plane components are static Pods: `ls /etc/kubernetes/manifests/`, then `grep` a flag out of the right manifest.
+- An image tag is quickest from `k -n kube-system get pod <etcd-pod> -o jsonpath='{.spec.containers[0].image}'`.

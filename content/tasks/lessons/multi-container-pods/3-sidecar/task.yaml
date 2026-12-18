@@ -1,0 +1,11 @@
+id: mc-sidecar
+title: Add a sidecar container
+domain: workloads-scheduling
+weight: 2
+tags: [multi-container, sidecar, lesson]
+checks:
+  - name: site has a second container ticker
+    resource: {kind: deploy, ns: lesson-pods, name: site, expr: 'any(.spec.template.spec.containers[]; .name=="ticker" and .image=="{{.IMG_BUSYBOX}}" and any(.volumeMounts[]?; .name=="html" and .mountPath=="/html"))'}
+  - name: web serves ticks.txt with timestamps
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-pods exec deploy/site -c web -- cat /usr/share/nginx/html/ticks.txt", matches: '[0-9]{2}:[0-9]{2}:[0-9]{2}'}

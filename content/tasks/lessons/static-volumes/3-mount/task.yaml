@@ -1,0 +1,18 @@
+id: pv-mount
+title: Mount it in a Deployment
+domain: storage
+weight: 2
+tags: [pvc, volumes, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-pv --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv pv-logs --ignore-not-found >/dev/null
+checks:
+  - name: log-writer ready
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-pv, name: log-writer, expr: '.status.readyReplicas==1'}
+  - name: it mounts pvc-logs at /logs
+    resource: {kind: deploy, ns: lesson-pv, name: log-writer, expr: 'any(.spec.template.spec.volumes[]?; .persistentVolumeClaim.claimName=="pvc-logs")'}
+  - name: /logs/out.log is being written
+    timeout: 20s
+    exec: {cmd: "kubectl -n lesson-pv exec deploy/log-writer -- cat /logs/out.log", matches: '[0-9]'}

@@ -1,0 +1,23 @@
+id: kustomize-overlay
+title: Fix and apply a Kustomize overlay
+domain: cluster-architecture
+weight: 5
+tags: [kustomize]
+vars:
+  ns: {default: api-prod}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - script: setup.sh
+checks:
+  - name: the prod overlay builds
+    exec: {cmd: "kubectl kustomize {{.dir}}/overlays/prod"}
+  - name: base files unchanged
+    script: |
+      grep -q '{{.IMG_NGINX_OLD}}' {{.dir}}/base/deployment.yaml && ! grep -q namespace {{.dir}}/base/kustomization.yaml
+  - name: Deployment api in {{.ns}} runs {{.IMG_NGINX}}
+    resource: {kind: deploy, ns: "{{.ns}}", name: api, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}"'}
+  - name: ConfigMap api-config-<hash> in {{.ns}} has LOG_LEVEL=debug
+    resource: {kind: configmap, ns: "{{.ns}}", expr: 'any(.items[]; (.metadata.name|startswith("api-config-")) and .data.LOG_LEVEL=="debug")'}
+  - name: 3 Pods ready
+    timeout: 90s
+    resource: {kind: deploy, ns: "{{.ns}}", name: api, expr: '.spec.replicas==3 and .status.readyReplicas==3'}

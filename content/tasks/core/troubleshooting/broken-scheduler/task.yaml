@@ -1,0 +1,25 @@
+id: broken-scheduler
+title: "Troubleshoot: Pods stuck Pending"
+domain: troubleshooting
+weight: 6
+tags: [scheduler, static-pods, control-plane]
+vars:
+  ns: {default: pending-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: |
+      backup_file $CP /etc/kubernetes/manifests/kube-scheduler.yaml
+      sed -i 's#--kubeconfig=/etc/kubernetes/scheduler.conf#--kubeconfig=/etc/kubernetes/scheduler.config#' /etc/kubernetes/manifests/kube-scheduler.yaml
+      sleep 20
+      k -n {{.ns}} create deploy pending-app --image={{.IMG_NGINX}} --replicas=2 >/dev/null
+cleanup:
+  - run: restore_file $CP /etc/kubernetes/manifests/kube-scheduler.yaml
+checks:
+  - name: scheduler uses /etc/kubernetes/scheduler.conf
+    exec: {cmd: "grep -q -- '--kubeconfig=/etc/kubernetes/scheduler.conf$' /etc/kubernetes/manifests/kube-scheduler.yaml"}
+  - name: kube-scheduler Pod Ready
+    timeout: 60s
+    resource: {kind: pod, ns: kube-system, name: kube-scheduler-cka-cp, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}
+  - name: pending-app 2/2 ready
+    timeout: 90s
+    resource: {kind: deploy, ns: "{{.ns}}", name: pending-app, expr: '.status.readyReplicas==2'}

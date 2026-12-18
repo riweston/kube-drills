@@ -1,0 +1,4 @@
+- **Docs:** search **Configure a Pod to Use a PersistentVolume for Storage** and Cmd+F `kind: PersistentVolumeClaim` for the claim. Cmd+F `claimName` gives the Pod side, both `volumes` and `volumeMounts`.
+- Drop `storageClassName` and you get the default class.
+- **Pod skeleton:** `k -n wu-storage run writer --image={{.IMG_BUSYBOX}} $do --command -- sh -c 'echo hello > /data/hello; sleep 3600' > p.yaml`
+- **Check:** `k -n wu-storage exec writer -- cat /data/hello`

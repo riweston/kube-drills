@@ -1,0 +1,1 @@
+- **Edit:** `k -n lesson-debug edit deploy shop`, set `readinessProbe.httpGet.path: /`.

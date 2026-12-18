@@ -1,0 +1,5 @@
+- With the API down: `crictl ps -a | grep apiserver`, then `crictl logs <id>`.
+- If no container exists at all, the manifest probably doesn't parse: `journalctl -u kubelet | grep -i apiserver | tail`.
+- Logs from earlier containers are in `/var/log/pods/kube-system_kube-apiserver-*/`.
+- Compare paths and flags with the other manifests in `/etc/kubernetes/manifests` and with the files under `/etc/kubernetes/pki`.
+- Keep backups **outside** the manifests dir. The kubelet runs every file in it.

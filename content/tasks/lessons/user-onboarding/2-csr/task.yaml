@@ -1,0 +1,18 @@
+id: us-csr
+title: Submit it to the cluster
+domain: cluster-architecture
+weight: 2
+tags: [csr, certificates, lesson]
+cleanup:
+  - run: |
+      k delete csr sam --ignore-not-found >/dev/null
+      rm -rf /opt/course/lesson-users
+checks:
+  - name: CSR sam holds the request from sam.csr
+    script: '[[ $(kubectl get csr sam -o jsonpath="{.spec.request}" | base64 -d) == "$(cat /opt/course/lesson-users/sam.csr)" ]]'
+  - name: signer kube-apiserver-client, usage client auth
+    resource: {kind: csr, name: sam, expr: '.spec.signerName=="kubernetes.io/kube-apiserver-client" and .spec.usages==["client auth"]'}
+  - name: expirationSeconds 86400
+    resource: {kind: csr, name: sam, expr: '.spec.expirationSeconds==86400'}
+  - name: not approved yet
+    resource: {kind: csr, name: sam, expr: '[.status.conditions[]?|select(.type=="Approved")]|length==0'}

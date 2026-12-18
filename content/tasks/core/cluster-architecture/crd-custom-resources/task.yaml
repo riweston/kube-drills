@@ -1,0 +1,21 @@
+id: crd-custom-resources
+title: CRDs and custom resources
+domain: cluster-architecture
+weight: 5
+tags: [crd]
+setup:
+  - namespaces: [crd-a, crd-b]
+  - apply: crds.yaml
+  - run: |
+      k wait crd backups.data.cka.io restores.data.cka.io widgets.example.com --for=condition=Established --timeout=60s >/dev/null
+      k delete backups.data.cka.io -A --all >/dev/null 2>&1 || true
+  - apply: backups.yaml
+checks:
+  - name: crds lists exactly the data.cka.io CRDs
+    file: {path: "{{.dir}}/crds", lines: [backups.data.cka.io, restores.data.cka.io]}
+  - name: required lists schedule + target
+    file: {path: "{{.dir}}/required", lines: [schedule, target]}
+  - name: Backup crd-a/nightly is correct
+    resource: {kind: backups.data.cka.io, ns: crd-a, name: nightly, expr: '.spec.schedule=="0 2 * * *" and .spec.retention==7 and .spec.target=="s3://bkp"'}
+  - name: all-backups lists all 4
+    file: {path: "{{.dir}}/all-backups", lines: [crd-a/hourly, crd-a/nightly, crd-b/monthly, crd-b/weekly]}

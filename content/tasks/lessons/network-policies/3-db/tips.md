@@ -1,0 +1,2 @@
+- Same shape as your first policy, with different labels.
+- A `podSelector` inside `from` only matches Pods in the policy's own Namespace.

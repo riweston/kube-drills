@@ -1,0 +1,15 @@
+id: nm-uncordon
+title: Put it back in service
+domain: cluster-architecture
+weight: 2
+tags: [node, cordon, lesson]
+cleanup:
+  - run: k uncordon cka-w2 >/dev/null 2>&1 || true
+checks:
+  - name: cka-w2 is schedulable again
+    resource: {kind: node, name: cka-w2, expr: '(.spec.unschedulable // false)==false'}
+  - name: web was restarted
+    resource: {kind: deploy, ns: lesson-nodes, name: web, expr: '(.spec.template.metadata.annotations["kubectl.kubernetes.io/restartedAt"] // "")!=""'}
+  - name: web has 4 ready replicas
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-nodes, name: web, expr: '.status.readyReplicas==4 and .status.updatedReplicas==4 and .status.replicas==4'}

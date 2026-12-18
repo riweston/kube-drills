@@ -1,0 +1,2 @@
+- **Change:** `k -n lesson-config patch cm app-config -p '{"data":{"APP_COLOR":"green"}}'`
+- **Look:** `k -n lesson-config exec deploy/app -- sh -c 'printenv APP_COLOR; cat /etc/app/APP_COLOR'`

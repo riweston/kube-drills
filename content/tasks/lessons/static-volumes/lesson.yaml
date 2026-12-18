@@ -1,0 +1,10 @@
+id: static-volumes
+title: Static volumes
+blurb: Make a PersistentVolume by hand, claim it, use it, then release it and claim it again.
+sections:
+  - title: Volume and claim
+    steps: [pv-create, pv-claim]
+  - title: Use it
+    steps: [pv-mount]
+  - title: Reclaim
+    steps: [pv-release, pv-reuse]

@@ -1,0 +1,2 @@
+- **Save:** `sudo etcdctl $E snapshot save {{.dir}}/snapshot.db`
+- **Check:** `sudo etcdutl snapshot status {{.dir}}/snapshot.db -w table`

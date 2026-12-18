@@ -1,0 +1,10 @@
+id: placement
+title: Choosing a node
+blurb: Steer one Deployment around the cluster with nodeName, labels, taints and node affinity.
+sections:
+  - title: Pick a node
+    steps: [pl-node-name, pl-node-selector]
+  - title: Taints
+    steps: [pl-taint, pl-toleration]
+  - title: Affinity
+    steps: [pl-affinity, pl-preferred]

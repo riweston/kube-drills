@@ -1,0 +1,1 @@
+- **One command:** `k -n lesson-users create rolebinding sam-view --clusterrole=view --user=sam`

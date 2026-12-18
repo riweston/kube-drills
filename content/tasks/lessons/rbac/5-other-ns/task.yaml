@@ -1,0 +1,18 @@
+id: rbac-other-ns
+title: Reuse a ClusterRole in one Namespace
+domain: cluster-architecture
+weight: 2
+tags: [rbac, clusterrole, lesson]
+cleanup:
+  - run: |
+      k delete clusterrole node-reader --ignore-not-found >/dev/null
+      k delete clusterrolebinding ci-bot-nodes --ignore-not-found >/dev/null
+checks:
+  - name: RoleBinding ci-bot-view in lesson-rbac-staging → ClusterRole view
+    resource: {kind: rolebinding, ns: lesson-rbac-staging, name: ci-bot-view, expr: '.roleRef.kind=="ClusterRole" and .roleRef.name=="view" and any(.subjects[]; .kind=="ServiceAccount" and .name=="ci-bot" and .namespace=="lesson-rbac")'}
+  - name: ci-bot can list Deployments in lesson-rbac-staging
+    can-i: {verb: list, resource: deployments.apps, ns: lesson-rbac-staging, as: "system:serviceaccount:lesson-rbac:ci-bot"}
+  - name: ci-bot cannot create Deployments there
+    can-i: {verb: create, resource: deployments.apps, ns: lesson-rbac-staging, as: "system:serviceaccount:lesson-rbac:ci-bot", expect: "no"}
+  - name: ci-bot cannot list Pods in default
+    can-i: {verb: list, resource: pods, ns: default, as: "system:serviceaccount:lesson-rbac:ci-bot", expect: "no"}

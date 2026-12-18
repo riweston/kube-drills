@@ -1,0 +1,11 @@
+id: db-readiness
+title: Pods never become Ready
+domain: troubleshooting
+weight: 2
+tags: [readiness, probes, lesson]
+checks:
+  - name: readiness probe checks / on port 80
+    resource: {kind: deploy, ns: lesson-debug, name: shop, expr: '.spec.template.spec.containers[0].readinessProbe.httpGet.path=="/" and .spec.template.spec.containers[0].readinessProbe.httpGet.port==80'}
+  - name: 2/2 ready
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-debug, name: shop, expr: '.status.readyReplicas==2 and .status.updatedReplicas==2'}

@@ -1,0 +1,3 @@
+- The pattern is `<service>.<namespace>.svc.cluster.local`.
+- Check it: `k run t --rm -it --image=busybox --restart=Never -- nslookup backend-svc.lesson-svc`
+- `k -n lesson-svc get svc backend-svc` shows the CLUSTER-IP.

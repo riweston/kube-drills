@@ -1,0 +1,4 @@
+- **Copy, don't type.** In the docs, search **Container Runtimes** and Cmd+F `br_netfilter`. That block writes the modules file and the sysctl file and applies both. Paste it as is on cka-w2.
+- **cgroup driver:** same page, Cmd+F `SystemdCgroup`. Set it to `true` in `/etc/containerd/config.toml`, then `sudo systemctl restart containerd`.
+- **Swap:** `sudo swapoff -a`, then comment out the swap line in `/etc/fstab` so it stays off after a reboot.
+- **Check:** `lsmod | grep br_netfilter`, `sysctl net.ipv4.ip_forward` and `swapon --show` (empty means off).

@@ -1,0 +1,3 @@
+- `k api-resources | grep -i note` shows the group/version (APIVERSION) and NAMESPACED columns.
+- `k explain note.spec` marks required fields with `-required-`.
+- `k get crd` lists every CRD in the cluster.

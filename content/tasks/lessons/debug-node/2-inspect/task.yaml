@@ -1,0 +1,16 @@
+id: nd-inspect
+title: Inspect it
+domain: troubleshooting
+weight: 2
+tags: [crictl, cri, lesson]
+cleanup:
+  - run: |
+      on $W1 "systemctl enable --now kubelet >/dev/null 2>&1"
+      wait_node $W1 120s || true
+checks:
+  - name: runtime-type is io.containerd.runc.v2
+    file: {path: "{{.dir}}/runtime-type", matches: 'io\.containerd\.runc\.v2'}
+  - name: pid is ticker's main process on cka-w1
+    script: |
+      pid=$(tr -d '[:space:]' < {{.dir}}/pid)
+      [[ -n $pid ]] && on $W1 "cat /proc/$pid/cmdline 2>/dev/null | tr '\\0' ' '" | grep -q 'while true'

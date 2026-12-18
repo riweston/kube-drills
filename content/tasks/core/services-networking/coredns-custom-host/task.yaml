@@ -1,0 +1,22 @@
+id: coredns-custom-host
+title: "CoreDNS: custom host entry"
+domain: services-networking
+weight: 5
+tags: [coredns, dns]
+vars:
+  host: {choices: [legacy-db, mainframe, ldap]}
+  ip: {choices: [10.0.0.50, 10.20.30.40, 172.30.0.9]}
+setup:
+  - run: coredns_restore
+cleanup:
+  - run: coredns_restore
+checks:
+  - name: Corefile.bak holds the original Corefile
+    file: {path: "{{.dir}}/Corefile.bak", matches: 'kubernetes cluster\.local'}
+  - name: "{{.host}}.cka.internal resolves to {{.ip}}"
+    timeout: 30s
+    dns: {name: "{{.host}}.cka.internal", ip: "{{.ip}}"}
+  - name: kubernetes.default still resolves
+    dns: {name: kubernetes.default.svc.cluster.local, ip: 10.96.0.1}
+  - name: dns-ip is the kube-dns ClusterIP
+    script: '[[ $(tr -d "[:space:]" < {{.dir}}/dns-ip) == $(kubectl -n kube-system get svc kube-dns -o jsonpath="{.spec.clusterIP}") ]]'

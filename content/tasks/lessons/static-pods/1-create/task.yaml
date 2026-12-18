@@ -1,0 +1,19 @@
+id: sp-create
+title: Run a static Pod on a worker
+domain: workloads-scheduling
+weight: 2
+tags: [static-pod, kubelet, lesson]
+setup:
+  - run: |
+      on $W1 "grep -l 'name: web-static' /etc/kubernetes/manifests/* 2>/dev/null | xargs -r rm -f"
+cleanup:
+  - run: |
+      on $W1 "grep -l 'name: web-static' /etc/kubernetes/manifests/* 2>/dev/null | xargs -r rm -f"
+checks:
+  - name: manifest is in cka-w1's staticPodPath
+    exec: {node: cka-w1, cmd: "grep -l 'name: web-static' /etc/kubernetes/manifests/*"}
+  - name: mirror Pod web-static-cka-w1 is Ready
+    timeout: 60s
+    resource: {kind: pod, ns: default, name: web-static-cka-w1, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}
+  - name: it's a static Pod (owned by the Node)
+    resource: {kind: pod, ns: default, name: web-static-cka-w1, expr: '.metadata.ownerReferences[0].kind=="Node"'}

@@ -1,0 +1,15 @@
+id: ds-update
+title: Update it node by node
+domain: workloads-scheduling
+weight: 2
+tags: [daemonset, rollout, lesson]
+checks:
+  - name: requests cpu=5m memory=10Mi
+    resource: {kind: ds, ns: lesson-ds, name: log-agent, expr: '.spec.template.spec.containers[0].resources.requests as $r | $r.cpu=="5m" and $r.memory=="10Mi"'}
+  - name: rolled out to every node
+    timeout: 90s
+    script: |
+      n=$(kubectl get nodes --no-headers | grep -cw Ready)
+      jqk -n lesson-ds ds log-agent ".status.updatedNumberScheduled==$n and .status.numberReady==$n"
+  - name: still runs on cka-cp
+    resource: {kind: ds, ns: lesson-ds, name: log-agent, expr: 'any(.spec.template.spec.tolerations[]?; .key=="node-role.kubernetes.io/control-plane")'}

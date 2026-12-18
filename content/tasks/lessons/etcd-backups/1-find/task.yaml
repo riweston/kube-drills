@@ -1,0 +1,12 @@
+id: et-find
+title: Find etcd's endpoint and certificates
+domain: cluster-architecture
+weight: 2
+tags: [etcd, lesson]
+checks:
+  - name: endpoint file is etcd's client URL on localhost
+    file: {path: "{{.dir}}/endpoint", matches: '^https://127\.0\.0\.1:2379\s*$'}
+  - name: tls file lists the CA, server cert and server key
+    file: {path: "{{.dir}}/tls", lines: [/etc/kubernetes/pki/etcd/ca.crt, /etc/kubernetes/pki/etcd/server.crt, /etc/kubernetes/pki/etcd/server.key]}
+  - name: data-dir file is etcd's host data directory
+    file: {path: "{{.dir}}/data-dir", matches: '^/var/lib/etcd/?\s*$'}

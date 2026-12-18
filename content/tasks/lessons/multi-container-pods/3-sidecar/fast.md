@@ -1,0 +1,1 @@
+- **Edit:** `k -n lesson-pods edit deploy site`, copy the `web` entry under `containers`, rename it `ticker`, set image, command and mount.

@@ -1,0 +1,13 @@
+id: db-image
+title: Pods can't pull their image
+domain: troubleshooting
+weight: 2
+tags: [images, lesson]
+checks:
+  - name: shop runs {{.IMG_NGINX}}
+    resource: {kind: deploy, ns: lesson-debug, name: shop, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}"'}
+  - name: status file says ImagePullBackOff or ErrImagePull
+    file: {path: "{{.dir}}/status", matches: '(ImagePullBackOff|ErrImagePull)'}
+  - name: 2 shop Pods are Running on the new image
+    timeout: 90s
+    resource: {kind: pod, ns: lesson-debug, selector: app=shop, expr: '[.items[] | select(.metadata.deletionTimestamp==null and .status.phase=="Running" and .spec.containers[0].image=="{{.IMG_NGINX}}")] | length==2'}

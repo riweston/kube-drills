@@ -1,0 +1,2 @@
+- `k uncordon cka-w2`.
+- `k rollout restart deploy web` replaces every Pod, a few at a time, so the scheduler places them afresh.

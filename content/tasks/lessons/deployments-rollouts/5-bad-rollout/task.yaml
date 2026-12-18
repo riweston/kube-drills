@@ -1,0 +1,13 @@
+id: dep-bad-rollout
+title: Recover from a bad rollout
+domain: workloads-scheduling
+weight: 2
+tags: [deployment, rollout, lesson]
+checks:
+  - name: a ReplicaSet of web ran nginx:1.99-bogus
+    resource: {kind: rs, ns: lesson-deploy, expr: 'any(.items[]; .metadata.ownerReferences[0].name=="web" and .spec.template.spec.containers[0].image=="nginx:1.99-bogus")'}
+  - name: ready file says 3
+    file: {path: "{{.dir}}/ready", equals: "3"}
+  - name: web is back on {{.IMG_NGINX}} with 4 ready replicas
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}" and .status.readyReplicas==4 and .status.updatedReplicas==4'}

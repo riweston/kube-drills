@@ -1,0 +1,2 @@
+- `k label node <node> key=value`, and `k get nodes --show-labels` to check.
+- `nodeSelector` sits under `spec`, next to `containers`.

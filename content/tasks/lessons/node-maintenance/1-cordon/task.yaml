@@ -1,0 +1,28 @@
+id: nm-cordon
+title: Cordon a node
+domain: cluster-architecture
+weight: 2
+tags: [node, cordon, lesson]
+setup:
+  - namespaces: [lesson-nodes]
+  - run: |
+      k uncordon cka-w2 >/dev/null 2>&1 || true
+      # Pods from Namespaces still being deleted would block the drain later
+      for i in $(seq 90); do k get ns --no-headers | grep -q Terminating || break; sleep 2; done
+      k -n lesson-nodes create deploy web --image={{.IMG_NGINX}} --replicas=2 >/dev/null
+      wait_deploy lesson-nodes web
+      mkdir -p $STATE
+      k -n lesson-nodes get pod -l app=web --field-selector spec.nodeName=cka-w2 -o name > $STATE/lesson-nodes-w2-before
+cleanup:
+  - run: k uncordon cka-w2 >/dev/null 2>&1 || true
+checks:
+  - name: cka-w2 is cordoned
+    resource: {kind: node, name: cka-w2, expr: '.spec.unschedulable==true'}
+  - name: web has 4 ready replicas
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-nodes, name: web, expr: '.spec.replicas==4 and .status.readyReplicas==4'}
+  - name: no new web Pod landed on cka-w2
+    script: |
+      for p in $(kubectl -n lesson-nodes get pod -l app=web --field-selector spec.nodeName=cka-w2 -o name); do
+        grep -qx "$p" $STATE/lesson-nodes-w2-before || exit 1
+      done

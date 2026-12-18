@@ -1,0 +1,1 @@
+- **Two commands:** `k cordon cka-w2`, then `k -n lesson-nodes scale deploy web --replicas=4`.

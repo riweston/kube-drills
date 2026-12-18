@@ -1,0 +1,3 @@
+- Run it on the control plane: `kubeadm token create --print-join-command`.
+- Tokens expire after 24 hours by default. `kubeadm token list` shows them.
+- The new node runs the printed command as root, after installing kubeadm, kubelet and a runtime.

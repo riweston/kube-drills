@@ -1,0 +1,16 @@
+id: db-pending
+title: Pods stuck Pending
+domain: troubleshooting
+weight: 2
+tags: [scheduling, resources, lesson]
+setup:
+  - namespaces: [lesson-debug]
+  - apply: shop.yaml
+checks:
+  - name: shop requests cpu 50m
+    resource: {kind: deploy, ns: lesson-debug, name: shop, expr: '.spec.template.spec.containers[0].resources.requests.cpu=="50m"'}
+  - name: reason file has the scheduler's complaint
+    file: {path: "{{.dir}}/reason", matches: '(?i)insufficient cpu'}
+  - name: every shop Pod has been scheduled
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-debug, selector: app=shop, expr: '(.items|length)>0 and all(.items[]; (.spec.nodeName // "")!="")'}

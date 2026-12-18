@@ -1,0 +1,20 @@
+id: dyn-mount
+title: Mount it in a Pod
+domain: storage
+weight: 2
+tags: [pvc, volumes, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-dyn --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="bulk")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc bulk --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: PVC data is Bound
+    timeout: 60s
+    resource: {kind: pvc, ns: lesson-dyn, name: data, expr: '.status.phase=="Bound"'}
+  - name: Pod writer mounts data at /data
+    resource: {kind: pod, ns: lesson-dyn, name: writer, expr: '(.spec.volumes[]? | select(.persistentVolumeClaim.claimName=="data") | .name) as $v | any(.spec.containers[0].volumeMounts[]?; .name==$v and .mountPath=="/data")'}
+  - name: /data/hello holds "hello"
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-dyn exec writer -- cat /data/hello", equals: hello}

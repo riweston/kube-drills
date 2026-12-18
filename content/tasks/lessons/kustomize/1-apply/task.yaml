@@ -1,0 +1,19 @@
+id: kz-apply
+title: Render and apply a kustomization
+domain: cluster-architecture
+weight: 2
+tags: [kustomize, lesson]
+setup:
+  - namespaces: [lesson-kz]
+  - script: setup.sh
+cleanup:
+  - run: rm -rf /opt/course/lesson-kustomize
+checks:
+  - name: rendered.yaml holds the built manifests
+    script: |
+      f=/opt/course/lesson-kustomize/rendered.yaml; grep -q '^kind: Deployment' $f && grep -q '^kind: Service' $f && grep -q 'name: api-config-' $f
+  - name: Deployment api runs 3 ready replicas in lesson-kz
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-kz, name: api, expr: '.spec.replicas==3 and .status.readyReplicas==3'}
+  - name: Service api exists in lesson-kz
+    resource: {kind: svc, ns: lesson-kz, name: api, expr: '.metadata.name=="api"'}

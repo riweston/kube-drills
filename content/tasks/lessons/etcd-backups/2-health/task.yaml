@@ -1,0 +1,10 @@
+id: et-health
+title: Ask etcd how it is
+domain: cluster-architecture
+weight: 2
+tags: [etcd, lesson]
+checks:
+  - name: health file says the endpoint is healthy
+    file: {path: "{{.dir}}/health", matches: '127\.0\.0\.1:2379 is healthy'}
+  - name: members file lists cka-cp
+    file: {path: "{{.dir}}/members", matches: 'cka-cp'}

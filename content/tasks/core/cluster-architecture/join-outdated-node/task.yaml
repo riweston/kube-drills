@@ -1,0 +1,20 @@
+id: join-outdated-node
+title: Upgrade an outdated node and join it
+domain: cluster-architecture
+weight: 8
+tags: [kubeadm, upgrade, join]
+node: cka-w2
+setup:
+  - run: w2_reset_prev
+checks:
+  - name: node cka-w2 is registered and Ready
+    timeout: 120s
+    resource: {kind: node, name: cka-w2, expr: 'any(.status.conditions[]; .type=="Ready" and .status=="True")'}
+  - name: kubelet on cka-w2 matches the control plane
+    script: '[[ $(kubelet_version cka-w2) == $(kubelet_version cka-cp) ]]'
+  - name: kubeadm and kubectl on cka-w2 match the control plane
+    script: |
+      v=$(kubelet_version cka-cp)
+      [[ $(on cka-w2 "kubeadm version -o short") == "$v" ]] && on cka-w2 "kubectl version --client" | grep -qw "$v"
+  - name: kubeadm, kubelet and kubectl held again on cka-w2
+    script: '[[ $(on cka-w2 "apt-mark showhold" | grep -cxE "kubeadm|kubelet|kubectl") == 3 ]]'

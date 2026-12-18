@@ -1,0 +1,1 @@
+- **Docs:** search **Certificates and Certificate Signing Requests**, Cmd+F `openssl genrsa`: both commands are there.

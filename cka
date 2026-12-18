@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# cka — host-side CLI (macOS). Builds the kubeadm lab on Lima VMs and proxies
+# task commands to the runner inside the control-plane VM.
+# Kept bash-3.2 compatible because macOS ships it.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=config.env
+source "$ROOT/config.env"
+STATE_DIR="$ROOT/.state"
+LOG_DIR="$STATE_DIR/logs"
+NODES="cka-cp cka-w1 cka-w2"
+
+c_bold=$'\e[1m'; c_dim=$'\e[2m'; c_red=$'\e[31m'; c_green=$'\e[32m'; c_off=$'\e[0m'
+say()  { printf '%s==>%s %s\n' "$c_bold" "$c_off" "$*"; }
+die()  { printf '%serror:%s %s\n' "$c_red" "$c_off" "$*" >&2; exit 1; }
+
+need() { command -v "$1" >/dev/null 2>&1 || die "$1 not found. $2"; }
+
+# Colima is built on Lima and ships its own limactl (e.g. the nix colima wrapper
+# puts lima on its PATH). Use that when limactl itself isn't installed.
+if ! command -v limactl >/dev/null 2>&1 && command -v colima >/dev/null 2>&1; then
+  _colima=$(command -v colima)
+  _limabin=$(grep -ao '/nix/store/[^/:]*-lima[^/:]*/bin' "$(readlink -f "$_colima" 2>/dev/null || echo "$_colima")" 2>/dev/null | head -1)
+  [ -z "$_limabin" ] && [ -x "$(dirname "$_colima")/limactl" ] && _limabin=$(dirname "$_colima")
+  [ -n "$_limabin" ] && PATH="$_limabin:$PATH"
+fi
+# Our VMs live in ~/.lima, separate from Colima's own (~/.colima/_lima).
+export LIMA_HOME="${LIMA_HOME:-$HOME/.lima}"
+
+vm() { local n=$1; shift; limactl shell --workdir / "$n" -- "$@"; }
+
+exists() { limactl list -q 2>/dev/null | grep -qx "$1"; }
+
+create_vm() {
+  local name=$1 cpus=$2 mem=$3
+  if exists "$name"; then
+    say "$name exists, starting it"
+    limactl start --tty=false "$name" >/dev/null 2>&1 || true
+    return
+  fi
+  say "creating $name (${cpus} vCPU, ${mem} GiB)"
+  limactl create --name="$name" --tty=false --vm-type=vz \
+    --cpus="$cpus" --memory="$mem" --disk="$DISK" \
+    --set ".networks=[{\"lima\":\"user-v2\"}] | .mounts=[{\"location\":\"$ROOT\",\"mountPoint\":\"/opt/cka\",\"writable\":true}] | .containerd.system=false | .containerd.user=false" \
+    template://ubuntu-24.04 >"$LOG_DIR/$name-create.log" 2>&1 || { tail -20 "$LOG_DIR/$name-create.log"; die "limactl create $name failed"; }
+  limactl start --tty=false "$name" >>"$LOG_DIR/$name-create.log" 2>&1 || { tail -20 "$LOG_DIR/$name-create.log"; die "limactl start $name failed"; }
+}
+
+provision() { # node minor
+  local n=$1 minor=$2
+  vm "$n" sudo bash /opt/cka/env/provision/base.sh "$n" "$minor" >"$LOG_DIR/$n-base.log" 2>&1
+}
+
+env_up() {
+  need limactl "Install Lima (brew install lima / nixpkgs#lima) — or Colima, which bundles it"
+  mkdir -p "$LOG_DIR" "$STATE_DIR/ssh"
+  [ -f "$STATE_DIR/ssh/id_ed25519" ] || ssh-keygen -q -t ed25519 -N '' -C cka-lab -f "$STATE_DIR/ssh/id_ed25519"
+
+  create_vm cka-cp "$CP_CPUS" "$CP_MEM"
+  create_vm cka-w1 "$W_CPUS" "$W_MEM"
+  create_vm cka-w2 "$W_CPUS" "$W_MEM"
+
+  if vm cka-cp test -f /etc/kubernetes/admin.conf 2>/dev/null; then
+    say "cluster already initialised — nothing to do (use ./cka env rebuild for a fresh one)"
+    return
+  fi
+
+  say "installing containerd + kubeadm on all nodes (logs: .state/logs/*-base.log)"
+  provision cka-cp "$K8S_VERSION" & p1=$!
+  provision cka-w1 "$K8S_VERSION" & p2=$!
+  provision cka-w2 "$K8S_PREV"    & p3=$!
+  local fail=0
+  wait $p1 || { echo "cka-cp provisioning failed"; fail=1; }
+  wait $p2 || { echo "cka-w1 provisioning failed"; fail=1; }
+  wait $p3 || { echo "cka-w2 provisioning failed"; fail=1; }
+  [ $fail = 0 ] || die "see .state/logs/"
+
+  say "wiring /etc/hosts and ssh between nodes"
+  : >"$STATE_DIR/hosts"
+  for n in $NODES; do
+    printf '%s %s\n' "$(vm "$n" cat /etc/cka-node-ip | tr -d '\r')" "$n" >>"$STATE_DIR/hosts"
+  done
+  cat "$STATE_DIR/hosts"
+  for n in $NODES; do vm "$n" sudo bash /opt/cka/env/provision/post.sh >>"$LOG_DIR/$n-base.log" 2>&1; done
+
+  say "kubeadm init on cka-cp + CNI/addons (logs: .state/logs/cka-cp-init.log)"
+  vm cka-cp sudo bash /opt/cka/env/provision/init-cp.sh >"$LOG_DIR/cka-cp-init.log" 2>&1 \
+    || { tail -30 "$LOG_DIR/cka-cp-init.log"; die "init failed"; }
+
+  say "joining cka-w1"
+  local join
+  join=$(vm cka-cp sudo kubeadm token create --print-join-command | tr -d '\r')
+  vm cka-w1 sudo $join >"$LOG_DIR/cka-w1-join.log" 2>&1 || { tail -20 "$LOG_DIR/cka-w1-join.log"; die "join failed"; }
+  vm cka-cp sudo kubectl --kubeconfig /etc/kubernetes/admin.conf wait node --all --for=condition=Ready --timeout=300s >/dev/null
+
+  say "done"
+  vm cka-cp kubectl get nodes -o wide
+  if command -v go >/dev/null 2>&1; then engine_build; else echo "go not found — run ./cka build once Go is installed"; fi
+  cat <<EOF
+
+${c_green}Lab is ready.${c_off} cka-w2 is intentionally on v${K8S_PREV} and NOT joined (it's a task).
+
+  ./cka ui               # web UI: questions + terminal + exams + history
+  ./cka shell            # plain terminal on cka-cp
+  ./cka list             # tasks and exams
+EOF
+}
+
+engine_build() {
+  need go "Install Go to build the engine (nix: pkgs.go)"
+  local arch
+  arch=$(vm cka-cp uname -m | tr -d '\r'); case $arch in aarch64|arm64) arch=arm64;; x86_64) arch=amd64;; esac
+  say "building engine (linux/$arch)"
+  mkdir -p "$STATE_DIR/bin"
+  (cd "$ROOT/engine" && GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$STATE_DIR/bin/cka-linux-$arch" ./cmd/cka)
+  vm cka-cp sudo bash /opt/cka/env/provision/install-engine.sh "/opt/cka/.state/bin/cka-linux-$arch"
+  say "UI: http://localhost:7070   (./cka ui)"
+}
+
+env_status() {
+  limactl list 2>/dev/null | { read -r h || true; echo "$h"; grep -E '^cka-' || true; } || true
+  exists cka-cp && vm cka-cp kubectl get nodes -o wide 2>/dev/null || true
+}
+
+usage() {
+  cat <<EOF
+${c_bold}cka${c_off} — CKA practice lab (kubeadm on Lima VMs)
+
+Environment
+  ./cka env up         create VMs + build cluster (≈10 min first time)
+  ./cka env stop       stop VMs (keeps state)
+  ./cka env start      start stopped VMs
+  ./cka env status     VM + node status
+  ./cka env destroy    delete all VMs
+  ./cka env rebuild    destroy + up (after the upgrade lab, or if you broke it badly)
+  ./cka shell [node]   shell into cka-cp (default), cka-w1 or cka-w2
+
+Engine
+  ./cka build          build the Go engine and (re)deploy it to cka-cp
+  ./cka ui             open the web UI (http://localhost:7070)
+
+Practice (proxied to 'cka' inside cka-cp — the same commands work in ./cka shell)
+  ./cka list                       tasks and exams
+  ./cka start <task>               set up a lab and print the question
+  ./cka check [n]                  grade it
+  ./cka solution [n]               reference solution
+  ./cka exam <exam>                timed exam;  ./cka grade  to score it
+  ./cka lint                       validate content
+  ./cka selftest [-j N] [task|--all]  prove each task is solvable and its checks discriminate
+EOF
+}
+
+cmd=${1:-help}; [ $# -gt 0 ] && shift
+case $cmd in
+  env)
+    sub=${1:-status}
+    case $sub in
+      up)      env_up ;;
+      stop)    for n in $NODES; do exists "$n" && limactl stop "$n"; done ;;
+      start)   for n in $NODES; do exists "$n" && limactl start --tty=false "$n"; done; env_status ;;
+      status)  env_status ;;
+      destroy) for n in $NODES; do exists "$n" && limactl delete -f "$n"; done; rm -f "$STATE_DIR/hosts" ;;
+      rebuild) "$0" env destroy; "$0" env up ;;
+      *) usage; exit 1 ;;
+    esac ;;
+  shell|ssh)
+    n=${1:-cka-cp}; case $n in cp) n=cka-cp;; w1) n=cka-w1;; w2) n=cka-w2;; esac
+    exec limactl shell --workdir / "$n" -- bash -lc 'cd ~; exec bash -l' ;;
+  build) exists cka-cp || die "no lab yet — run ./cka env up"; engine_build ;;
+  ui)    open http://localhost:7070 2>/dev/null || echo "http://localhost:7070" ;;
+  help|-h|--help) usage ;;
+  *)
+    exists cka-cp || die "no lab yet — run ./cka env up"
+    exec limactl shell --workdir / cka-cp -- sudo /usr/local/bin/cka "$cmd" "$@" ;;
+esac

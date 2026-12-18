@@ -1,0 +1,3 @@
+- `k set resources` works on DaemonSets too.
+- `k rollout status ds log-agent` and `k rollout history ds log-agent` work just as for Deployments.
+- By default a DaemonSet replaces one node's Pod at a time (`spec.updateStrategy.rollingUpdate.maxUnavailable: 1`).

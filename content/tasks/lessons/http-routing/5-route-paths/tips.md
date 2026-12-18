@@ -1,0 +1,3 @@
+- A rule's `matches` is a list of `{path: {type: PathPrefix, value: /v2}}`.
+- Order doesn't matter: the most specific match wins.
+- Unlike Ingress, rewriting the path is a `filters` entry on the rule, not an annotation. Not needed here.

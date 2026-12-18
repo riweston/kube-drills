@@ -1,0 +1,3 @@
+- The claim binds to any Available PV with the same class and access mode and at least the size asked for.
+- `k -n lesson-pv get pvc` shows CAPACITY: a claim gets the whole volume, not just what it asked for.
+- If you leave out `storageClassName`, the default class (`local-path`) is used and it won't bind here.

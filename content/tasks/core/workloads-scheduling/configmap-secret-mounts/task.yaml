@@ -1,0 +1,23 @@
+id: configmap-secret-mounts
+title: ConfigMaps and Secrets as env and volumes
+domain: workloads-scheduling
+weight: 4
+tags: [configmap, secret, volumes]
+vars:
+  ns: {default: config-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+checks:
+  - name: Pod app is Ready
+    timeout: 60s
+    resource: {kind: pod, ns: "{{.ns}}", name: app, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}
+  - name: env APP_MODE=production (from the ConfigMap)
+    exec: {cmd: "kubectl -n {{.ns}} exec app -- env", matches: '^APP_MODE=production$'}
+  - name: env DB_PASSWORD from the Secret
+    exec: {cmd: "kubectl -n {{.ns}} exec app -- env", matches: '^DB_PASSWORD=s3cr3t$'}
+  - name: /etc/app/APP_PORT contains 8080
+    exec: {cmd: "kubectl -n {{.ns}} exec app -- cat /etc/app/APP_PORT", equals: "8080"}
+  - name: /etc/app is mounted read-only
+    resource: {kind: pod, ns: "{{.ns}}", name: app, expr: 'any(.spec.containers[0].volumeMounts[]; .mountPath=="/etc/app" and .readOnly==true)'}
+  - name: Secret volume at /etc/secret with mode 0400
+    resource: {kind: pod, ns: "{{.ns}}", name: app, expr: 'any(.spec.volumes[]; .secret.secretName=="app-secret" and (.secret.defaultMode==256 or ((.secret.items // [])|length>0 and all(.secret.items[]; .mode==256)))) and any(.spec.containers[0].volumeMounts[]; .mountPath=="/etc/secret")'}

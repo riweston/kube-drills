@@ -1,0 +1,1 @@
+- **One command:** `kubeadm token create --print-join-command > {{.dir}}/join.sh`

@@ -1,0 +1,1 @@
+- **Docs:** search **Configure a Pod to Use a PersistentVolume**, copy `pv-volume.yaml`, add `persistentVolumeReclaimPolicy: Retain`.

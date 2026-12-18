@@ -1,0 +1,23 @@
+id: m1-httproute-canary
+title: "Gateway API: cross-namespace canary route"
+domain: services-networking
+weight: 7
+hidden: true
+tags: [gateway-api, httproute]
+setup:
+  - namespaces: [m1-infra, m1-canary]
+  - run: |
+      for v in v1 v2; do k -n m1-canary create deploy checkout-$v --image={{.IMG_NGINX}} >/dev/null; k -n m1-canary expose deploy checkout-$v --port=80 >/dev/null; done
+  - apply: ../../../../lib/gatewayclass.yaml
+  - apply: gateway.yaml
+checks:
+  - name: m1-canary labelled gateway-access=true
+    resource: {kind: ns, name: m1-canary, expr: '.metadata.labels["gateway-access"]=="true"'}
+  - name: parentRef m1-infra/shared-gw, section http
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: m1-canary, name: checkout, expr: 'any(.spec.parentRefs[]; .name=="shared-gw" and .namespace=="m1-infra" and .sectionName=="http")'}
+  - name: hostname checkout.cka.local
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: m1-canary, name: checkout, expr: '(.spec.hostnames|index("checkout.cka.local"))!=null'}
+  - name: "X-Canary: true → v2 only"
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: m1-canary, name: checkout, expr: 'any(.spec.rules[]; any(.matches[]?; any(.headers[]?; (.name|ascii_downcase)=="x-canary" and .value=="true")) and ([.backendRefs[].name]==["checkout-v2"]))'}
+  - name: default rule splits 90/10
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: m1-canary, name: checkout, expr: 'any(.spec.rules[]; ([.matches[]?.headers[]?]|length)==0 and ([.backendRefs[]|{(.name):.weight}]|add)=={"checkout-v1":90,"checkout-v2":10})'}

@@ -1,0 +1,16 @@
+id: w-pod-labels
+title: Create a Pod with a label and a port
+domain: workloads-scheduling
+weight: 3
+hidden: true
+tags: [pod, warmup]
+setup:
+  - namespaces: [wu-pods]
+checks:
+  - name: Pod web runs {{.IMG_NGINX}} with label tier=frontend
+    resource: {kind: pod, ns: wu-pods, name: web, expr: '.spec.containers[0].image=="{{.IMG_NGINX}}" and .metadata.labels.tier=="frontend"'}
+  - name: container port 80 is declared
+    resource: {kind: pod, ns: wu-pods, name: web, expr: 'any(.spec.containers[0].ports[]?; .containerPort==80)'}
+  - name: Pod web is ready
+    timeout: 60s
+    resource: {kind: pod, ns: wu-pods, name: web, expr: '.status.containerStatuses[0].ready==true'}

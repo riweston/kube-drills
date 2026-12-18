@@ -1,0 +1,41 @@
+id: extension-interfaces
+title: "CNI, CRI and CSI: find them on a node, use a RuntimeClass"
+domain: cluster-architecture
+weight: 5
+tags: [cni, cri, csi, runtimeclass]
+vars:
+  ns: {choices: [sandbox, runtimes, isolation]}
+  rc: {choices: [standard, runc-default, plain]}
+setup:
+  - namespaces: ["{{.ns}}"]
+cleanup:
+  - run: k delete runtimeclass {{.rc}} --ignore-not-found >/dev/null
+checks:
+  - name: "{{.dir}}/cni-config is the CNI config file in use on cka-w1"
+    script: |
+      want=$(on $W1 'ls /etc/cni/net.d/ | grep -E "\.conf(list)?$" | sort | head -1')
+      [[ -n $want ]] && file_eq {{.dir}}/cni-config "$want"
+  - name: "{{.dir}}/cni-plugins lists the main plugin and IPAM plugin types from it"
+    script: |
+      f=$(on $W1 'ls /etc/cni/net.d/*.conf* | sort | head -1')
+      main=$(on $W1 "jq -r '.plugins[0].type' $f"); ipam=$(on $W1 "jq -r '.plugins[0].ipam.type' $f")
+      [[ $(sed 's/[[:space:]]*$//;/^$/d' {{.dir}}/cni-plugins | sort) == "$(printf '%s\n%s\n' "$main" "$ipam" | sort)" ]]
+  - name: "{{.dir}}/cri-endpoint is the kubelet's container runtime endpoint on cka-w1"
+    script: |
+      want=$(on $W1 "awk '/^containerRuntimeEndpoint:/ {print \$2}' /var/lib/kubelet/config.yaml")
+      got=$(tr -d '[:space:]' < {{.dir}}/cri-endpoint)
+      [[ -n $want && ( $got == "$want" || $got == "${want/\/var\/run\//\/run\/}" ) ]]
+  - name: "{{.dir}}/runtime-version is cka-w1's runtime name and version, as crictl reports it"
+    script: |
+      v=$(k get node cka-w1 -o jsonpath='{.status.nodeInfo.containerRuntimeVersion}')   # containerd://2.2.1
+      grep -Eqi "^\s*${v%%://*}\s+v?${v#*://}\s*$" {{.dir}}/runtime-version
+  - name: "{{.dir}}/storage has the CSIDriver count and the default StorageClass's provisioner"
+    script: |
+      n=$(k get csidrivers -o name | wc -l)
+      p=$(k get sc -o json | jq -r '.items[]|select(.metadata.annotations["storageclass.kubernetes.io/is-default-class"]=="true")|.provisioner')
+      file_eq {{.dir}}/storage "$(printf 'csidrivers=%s\nprovisioner=%s' "$n" "$p")"
+  - name: RuntimeClass {{.rc}} uses the runc handler
+    resource: {kind: runtimeclass, name: "{{.rc}}", expr: '.handler=="runc"'}
+  - name: Pod {{.ns}}/app runs with RuntimeClass {{.rc}}
+    timeout: 60s
+    resource: {kind: pod, ns: "{{.ns}}", name: app, expr: '.spec.runtimeClassName=="{{.rc}}" and .status.phase=="Running"'}

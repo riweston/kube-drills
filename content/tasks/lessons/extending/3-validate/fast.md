@@ -1,0 +1,1 @@
+- **Save the error:** `k apply -f urgent.yaml 2> {{.dir}}/error`

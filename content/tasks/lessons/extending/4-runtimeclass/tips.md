@@ -1,0 +1,3 @@
+- RuntimeClass is cluster-wide, with a top-level `handler:` field (no `spec`).
+- The Pod sets `spec.runtimeClassName`.
+- A handler the runtime doesn't have leaves the Pod stuck in `ContainerCreating`.

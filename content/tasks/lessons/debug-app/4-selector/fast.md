@@ -1,0 +1,1 @@
+- **Fix:** `k -n lesson-debug patch svc shop -p '{"spec":{"selector":{"app":"shop"}}}'`

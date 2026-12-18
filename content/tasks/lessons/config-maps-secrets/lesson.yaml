@@ -1,0 +1,10 @@
+id: config-maps-secrets
+title: ConfigMaps and Secrets
+blurb: Feed settings and secrets into one Deployment, first as environment variables, then as files.
+sections:
+  - title: As environment variables
+    steps: [cms-env-key, cms-env-from, cms-secret-env]
+  - title: As files
+    steps: [cms-config-volume, cms-secret-volume]
+  - title: Live updates
+    steps: [cms-live-update]

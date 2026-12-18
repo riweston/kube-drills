@@ -1,0 +1,3 @@
+- Find the taint: `k describe node cka-cp | grep -i taint`.
+- A toleration in the Pod template lets Pods onto a tainted node: key, `operator: Exists` and the effect.
+- `k explain ds.spec.template.spec.tolerations`

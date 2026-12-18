@@ -1,0 +1,2 @@
+- **Both at once:** `k api-resources | grep -i note`
+- **Fields:** `k explain note.spec`

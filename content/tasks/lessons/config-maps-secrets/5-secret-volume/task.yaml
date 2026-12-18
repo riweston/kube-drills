@@ -1,0 +1,13 @@
+id: cms-secret-volume
+title: Mount a Secret with a file mode
+domain: workloads-scheduling
+weight: 2
+tags: [secret, volumes, lesson]
+checks:
+  - name: app mounts Secret db-creds at /etc/db
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: '(.spec.template.spec.volumes[]? | select(.secret.secretName=="db-creds") | .name) as $v | any(.spec.template.spec.containers[0].volumeMounts[]?; .name==$v and .mountPath=="/etc/db")'}
+  - name: the files have mode 0400
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-config exec deploy/app -- stat -L -c %a /etc/db/PASSWORD", equals: "400"}
+  - name: the ConfigMap is still mounted at /etc/app
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: 'any(.spec.template.spec.containers[0].volumeMounts[]?; .mountPath=="/etc/app")'}

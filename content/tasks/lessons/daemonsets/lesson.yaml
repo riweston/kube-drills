@@ -1,0 +1,8 @@
+id: daemonsets
+title: DaemonSets
+blurb: Run one Pod per node, extend it to the control plane, then update it node by node.
+sections:
+  - title: One per worker
+    steps: [ds-create]
+  - title: Every node
+    steps: [ds-control-plane, ds-update]

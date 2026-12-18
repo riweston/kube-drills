@@ -1,0 +1,2 @@
+- `k describe pod`: the Events show `Readiness probe failed: HTTP probe failed with statuscode: 404`.
+- A Pod that isn't Ready is left out of its Services, so this also blocks traffic.

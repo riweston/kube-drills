@@ -1,0 +1,2 @@
+- Same commands with `cluster` in front: `k create clusterrole`, `k create clusterrolebinding`.
+- No `-n`: both are cluster-wide. The ServiceAccount still has a Namespace, in `--serviceaccount=lesson-rbac:ci-bot`.

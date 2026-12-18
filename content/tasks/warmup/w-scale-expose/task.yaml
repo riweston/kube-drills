@@ -1,0 +1,20 @@
+id: w-scale-expose
+title: Scale a Deployment and expose it
+domain: services-networking
+weight: 3
+hidden: true
+tags: [deployment, service, warmup]
+setup:
+  - namespaces: [wu-api]
+  - run: |
+      k -n wu-api create deploy api --image={{.IMG_HTTPD}} --replicas=1 >/dev/null
+      wait_deploy wu-api api
+checks:
+  - name: Deployment api has 3 ready replicas
+    timeout: 60s
+    resource: {kind: deploy, ns: wu-api, name: api, expr: '.spec.replicas==3 and .status.readyReplicas==3'}
+  - name: Service api is ClusterIP on port 80
+    resource: {kind: svc, ns: wu-api, name: api, expr: '.spec.type=="ClusterIP" and any(.spec.ports[]; .port==80)'}
+  - name: http://api.wu-api answers from inside the cluster
+    timeout: 30s
+    probe: {ns: wu-api, url: "http://api.wu-api", match: "It works"}

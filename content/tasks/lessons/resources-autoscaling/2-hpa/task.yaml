@@ -1,0 +1,12 @@
+id: res-hpa
+title: Autoscale on CPU
+domain: workloads-scheduling
+weight: 2
+tags: [hpa, autoscaling, lesson]
+checks:
+  - name: HPA api targets Deployment api
+    resource: {kind: hpa, ns: lesson-resources, name: api, expr: '.spec.scaleTargetRef.kind=="Deployment" and .spec.scaleTargetRef.name=="api"'}
+  - name: min 1, max 4
+    resource: {kind: hpa, ns: lesson-resources, name: api, expr: '.spec.minReplicas==1 and .spec.maxReplicas==4'}
+  - name: target average CPU utilisation 60%
+    resource: {kind: hpa, ns: lesson-resources, name: api, expr: 'any(.spec.metrics[]?; .resource.name=="cpu" and .resource.target.averageUtilization==60)'}

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend, namespace: m1-shop}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: frontend}}
+  template:
+    metadata: {labels: {app: frontend, tier: web}}
+    spec:
+      containers:
+      - name: nginx
+        image: "{{.IMG_NGINX}}"
+        ports: [{containerPort: 80, name: web}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: frontend, namespace: m1-shop}
+spec:
+  selector: {app: front}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny, namespace: m1-shop}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

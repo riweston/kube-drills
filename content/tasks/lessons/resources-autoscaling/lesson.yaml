@@ -1,0 +1,12 @@
+id: resources-autoscaling
+title: Resources, autoscaling and quotas
+blurb: Size one Deployment, autoscale it, then put defaults, a quota and a priority around it.
+sections:
+  - title: Sizing
+    steps: [res-requests-limits]
+  - title: Autoscaling
+    steps: [res-hpa, res-hpa-behavior]
+  - title: Guardrails
+    steps: [res-limitrange, res-quota]
+  - title: Priority
+    steps: [res-priority]

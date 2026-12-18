@@ -1,0 +1,1 @@
+- **Edit:** `ssh cka-w1 sudo vi /etc/kubernetes/manifests/web-static.yaml`

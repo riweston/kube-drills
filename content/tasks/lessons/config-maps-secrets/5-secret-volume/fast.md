@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-config edit deploy app`, add `{name: db, secret: {secretName: db-creds, defaultMode: 0400}}` to `volumes` and `{name: db, mountPath: /etc/db}` to `volumeMounts`.
+- **Docs:** search **Secrets**, Cmd+F `defaultMode`.

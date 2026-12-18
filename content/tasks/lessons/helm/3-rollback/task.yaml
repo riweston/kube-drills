@@ -1,0 +1,22 @@
+id: hl-rollback
+title: Break it and roll back
+domain: cluster-architecture
+weight: 2
+tags: [helm, lesson]
+cleanup:
+  - run: |
+      helm -n lesson-helm uninstall web >/dev/null 2>&1 || true
+      helm repo remove cka >/dev/null 2>&1 || true; as_user "helm repo remove cka >/dev/null 2>&1 || true"
+checks:
+  - name: a revision of web ran image tag does-not-exist
+    script: |
+      for r in $(helm -n lesson-helm history web -o json | jq '.[].revision'); do
+        helm -n lesson-helm get values web --revision $r -o json | jq -e '.image.tag=="does-not-exist"' >/dev/null && exit 0
+      done; exit 1
+  - name: web rolled back (newest revision deployed, values from revision 2)
+    script: |
+      helm -n lesson-helm history web -o json | jq -e 'last | .revision>=4 and .status=="deployed"' &&
+      helm -n lesson-helm get values web -o json | jq -e '.replicaCount==2 and .service.type=="NodePort" and (.image.tag // "")!="does-not-exist"'
+  - name: 2 Pods ready on {{.IMG_NGINX}}
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-helm, name: web, expr: '.status.readyReplicas==2 and .status.updatedReplicas==2 and .spec.template.spec.containers[0].image=="{{.IMG_NGINX}}"'}

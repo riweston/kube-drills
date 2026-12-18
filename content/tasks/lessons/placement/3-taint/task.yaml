@@ -1,0 +1,17 @@
+id: pl-taint
+title: Taint the node
+domain: workloads-scheduling
+weight: 2
+tags: [scheduling, taints, lesson]
+cleanup:
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+checks:
+  - name: cka-w1 has the taint dedicated=fast:NoSchedule
+    resource: {kind: node, name: cka-w1, expr: 'any(.spec.taints[]?; .key=="dedicated" and .value=="fast" and .effect=="NoSchedule")'}
+  - name: a new app Pod is Pending
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-sched, selector: app=app, expr: 'any(.items[]; .status.phase=="Pending" and (.spec.nodeName // "")=="")'}
+  - name: reason file mentions the taint
+    file: {path: "{{.dir}}/reason", matches: "(?i)taint"}

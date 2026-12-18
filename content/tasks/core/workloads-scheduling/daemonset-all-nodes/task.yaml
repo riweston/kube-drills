@@ -1,0 +1,21 @@
+id: daemonset-all-nodes
+title: DaemonSet on every node
+domain: workloads-scheduling
+weight: 4
+tags: [daemonset, tolerations]
+vars:
+  ns: {default: ds-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+checks:
+  - name: DaemonSet node-agent exists with label app=node-agent
+    resource: {kind: ds, ns: "{{.ns}}", name: node-agent, expr: '.spec.template.metadata.labels.app=="node-agent"'}
+  - name: requests cpu 5m / memory 10Mi
+    resource: {kind: ds, ns: "{{.ns}}", name: node-agent, expr: '.spec.template.spec.containers[0].resources.requests as $r | $r.cpu=="5m" and $r.memory=="10Mi"'}
+  - name: ready on every Ready node
+    timeout: 60s
+    script: |
+      n=$(kubectl get nodes --no-headers | grep -cw Ready)
+      jqk -n {{.ns}} ds node-agent ".status.numberReady==$n and .status.desiredNumberScheduled==$n"
+  - name: a Pod runs on cka-cp
+    resource: {kind: pod, ns: "{{.ns}}", selector: app=node-agent, expr: 'any(.items[]; .spec.nodeName=="cka-cp")'}

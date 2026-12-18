@@ -1,0 +1,20 @@
+id: us-kubeconfig
+title: Build sam's kubeconfig
+domain: cluster-architecture
+weight: 2
+tags: [kubeconfig, lesson]
+cleanup:
+  - run: |
+      k delete csr sam --ignore-not-found >/dev/null
+      rm -rf /opt/course/lesson-users
+checks:
+  - name: current context is sam
+    exec: {cmd: "KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl config current-context", equals: sam}
+  - name: it authenticates as sam
+    exec: {cmd: "KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl auth whoami -o jsonpath='{.status.userInfo.username}'", equals: sam}
+  - name: the context's Namespace is lesson-users
+    exec: {cmd: "KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl config view --minify -o jsonpath='{.contexts[0].context.namespace}'", equals: lesson-users}
+  - name: the certificate and key are embedded
+    exec: {cmd: "KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl config view --raw -o jsonpath='{.users[0].user.client-certificate-data}{.users[0].user.client-key-data}'", matches: '^LS0t.*LS0t'}
+  - name: sam is the only user in it
+    exec: {cmd: "KUBECONFIG=/opt/course/lesson-users/kubeconfig kubectl config view -o jsonpath='{.users[*].name}'", equals: sam}

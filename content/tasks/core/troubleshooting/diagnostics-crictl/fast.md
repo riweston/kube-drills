@@ -1,0 +1,4 @@
+- **Top Pod:** `k -n {{.ns}} top pod --sort-by=cpu`. `--sort-by` is in `k top pod -h`.
+- **Find the node:** `k -n {{.ns}} get pod cpu-burner -o wide`, then `ssh` there.
+- **crictl:** `sudo crictl ps --name cpu-burner`. The ID is the first column. Then `sudo crictl inspect <id> | grep runtimeType`.
+- **Events sorted:** in the docs, search **kubectl Quick Reference** and Cmd+F `creationTimestamp`. The exact command is there.

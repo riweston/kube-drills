@@ -1,0 +1,12 @@
+title: Starter mock (7 questions)
+description: A short 40-minute warm-up across all five domains. A good first baseline before the full mocks.
+duration: 40m
+pass: 66
+questions:
+  - {task: netpol-allow-lists, weight: 20}
+  - {task: rbac-serviceaccount, weight: 10}
+  - {task: helm-release-lifecycle, weight: 15}
+  - {task: rollout-rollback, weight: 10}
+  - {task: static-pod-nodeport, weight: 15}
+  - {task: coredns-custom-host, weight: 15}
+  - {task: broken-kubelet, weight: 15}

@@ -1,0 +1,13 @@
+id: cms-config-volume
+title: Mount a ConfigMap as files
+domain: workloads-scheduling
+weight: 2
+tags: [configmap, volumes, lesson]
+checks:
+  - name: app has a volume from ConfigMap app-config
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: 'any(.spec.template.spec.volumes[]?; .configMap.name=="app-config")'}
+  - name: it's mounted read-only at /etc/app
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: '(.spec.template.spec.volumes[]? | select(.configMap.name=="app-config") | .name) as $v | any(.spec.template.spec.containers[0].volumeMounts[]?; .name==$v and .mountPath=="/etc/app" and .readOnly==true)'}
+  - name: /etc/app/APP_MODE holds dev
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-config exec deploy/app -- cat /etc/app/APP_MODE", equals: dev}

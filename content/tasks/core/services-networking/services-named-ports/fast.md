@@ -1,0 +1,4 @@
+- **ClusterIP:** `k -n {{.ns}} expose deploy backend --name=backend-svc --port=8080 --target-port=http`. `--target-port` takes a port name as well as a number.
+- **NodePort:** `k -n {{.ns}} expose deploy backend --name=backend-np --type=NodePort --port=80 --target-port=http $do > np.yaml`, then add `nodePort: {{.nodeport}}`.
+- **IP:** `k -n {{.ns}} get svc backend-svc`. Copy the CLUSTER-IP and `echo` it into the file.
+- **FQDN:** always `<svc>.<namespace>.svc.cluster.local`. In the docs, search **DNS for Services and Pods** if you doubt it.

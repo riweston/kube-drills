@@ -1,0 +1,2 @@
+- **Role:** `k -n lesson-rbac create role ci-bot-role --verb=get,list,watch --resource=pods`
+- **Binding:** `k -n lesson-rbac create rolebinding ci-bot-rb --role=ci-bot-role --serviceaccount=lesson-rbac:ci-bot`

@@ -1,0 +1,1 @@
+- **Fix:** `k -n lesson-access edit role cleaner` and change `apiGroups: [apps]` to `apiGroups: [""]`.

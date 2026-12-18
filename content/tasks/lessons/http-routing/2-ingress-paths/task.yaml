@@ -1,0 +1,12 @@
+id: http-ingress-paths
+title: Split traffic by path
+domain: services-networking
+weight: 2
+tags: [ingress, lesson]
+checks:
+  - name: /v2 (Prefix) → web-v2:80
+    resource: {kind: ingress, ns: lesson-http, name: web, expr: 'any(.spec.rules[0].http.paths[]; .path=="/v2" and .pathType=="Prefix" and .backend.service.name=="web-v2" and .backend.service.port.number==80)'}
+  - name: / still → web-v1:80
+    resource: {kind: ingress, ns: lesson-http, name: web, expr: 'any(.spec.rules[0].http.paths[]; .path=="/" and .backend.service.name=="web-v1")'}
+  - name: rewrite-target annotation is /
+    resource: {kind: ingress, ns: lesson-http, name: web, expr: '.metadata.annotations["nginx.ingress.kubernetes.io/rewrite-target"]=="/"'}

@@ -1,0 +1,2 @@
+- **Docs:** search **Certificates and Certificate Signing Requests**, Cmd+F `kind: CertificateSigningRequest`.
+- **Request:** `base64 -w0 sam.csr`

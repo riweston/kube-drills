@@ -1,0 +1,28 @@
+id: static-pod-nodeport
+title: Static Pod on a worker + NodePort Service
+domain: workloads-scheduling
+weight: 5
+tags: [static-pod, service, nodeport]
+node: cka-w1
+vars:
+  name: {choices: [static-web, edge-proxy, node-cache]}
+  port: {choices: ["30080", "30180", "31080"]}
+setup:
+  - script: cleanup.sh
+cleanup:
+  - script: cleanup.sh
+checks:
+  - name: mirror Pod {{.name}}-cka-w1 is Ready
+    timeout: 30s
+    resource: {kind: pod, ns: default, name: "{{.name}}-cka-w1", expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}
+  - name: it's a static Pod (owned by the Node)
+    resource: {kind: pod, ns: default, name: "{{.name}}-cka-w1", expr: '.metadata.ownerReferences[0].kind=="Node"'}
+  - name: label tier=static, cpu request 10m
+    resource: {kind: pod, ns: default, name: "{{.name}}-cka-w1", expr: '.metadata.labels.tier=="static" and .spec.containers[0].resources.requests.cpu=="10m"'}
+  - name: manifest lives in the kubelet's staticPodPath
+    exec: {node: cka-w1, cmd: "grep -l 'name: {{.name}}' /etc/kubernetes/manifests/*"}
+  - name: Service {{.name}}-svc is NodePort {{.port}} → 80
+    resource: {kind: svc, ns: default, name: "{{.name}}-svc", expr: '.spec.type=="NodePort" and .spec.ports[0].port==80 and .spec.ports[0].nodePort=={{.port}}'}
+  - name: curl http://cka-w1:{{.port}} returns nginx
+    timeout: 20s
+    exec: {cmd: "curl -fs -m 5 http://cka-w1:{{.port}}", matches: "(?i)welcome to nginx"}

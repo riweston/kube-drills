@@ -1,0 +1,2 @@
+- **Skeleton:** `k -n lesson-dyn run writer --image={{.IMG_BUSYBOX}} $do -- sh -c 'echo hello > /data/hello; sleep 1d' > w.yaml`
+- **Edit:** add the `persistentVolumeClaim` volume and the mount, then apply.

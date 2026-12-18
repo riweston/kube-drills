@@ -1,0 +1,19 @@
+id: w-pod-logs
+title: Pull the errors out of a Pod's logs
+domain: troubleshooting
+weight: 2
+hidden: true
+tags: [logs, warmup]
+setup:
+  - namespaces: [wu-logs]
+  - run: |
+      k -n wu-logs run batch --image={{.IMG_BUSYBOX}} --restart=Never --command -- sh -c '
+        for i in 1 2 3 4 5; do echo "INFO step $i done"; done
+        echo "ERROR disk quota exceeded on /var/data"
+        echo "INFO retrying"
+        echo "ERROR giving up after 1 retry"
+        sleep 3600' >/dev/null
+      k -n wu-logs wait --for=condition=Ready pod/batch --timeout=60s >/dev/null
+checks:
+  - name: "{{.dir}}/errors.log has exactly the ERROR lines"
+    file: {path: "{{.dir}}/errors.log", lines: ["ERROR disk quota exceeded on /var/data", "ERROR giving up after 1 retry"]}

@@ -1,0 +1,1 @@
+- **Remove:** `k patch pv pv-logs --type=json -p '[{"op":"remove","path":"/spec/claimRef"}]'`

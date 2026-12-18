@@ -1,0 +1,23 @@
+id: rbac-sa-role
+title: A ServiceAccount that can read Pods
+domain: cluster-architecture
+weight: 2
+tags: [rbac, serviceaccount, lesson]
+setup:
+  - namespaces: [lesson-rbac, lesson-rbac-staging]
+  - run: |
+      k delete clusterrole node-reader --ignore-not-found >/dev/null
+      k delete clusterrolebinding ci-bot-nodes --ignore-not-found >/dev/null
+cleanup:
+  - run: |
+      k delete clusterrole node-reader --ignore-not-found >/dev/null
+      k delete clusterrolebinding ci-bot-nodes --ignore-not-found >/dev/null
+checks:
+  - name: RoleBinding ci-bot-rb binds Role ci-bot-role to ServiceAccount ci-bot
+    resource: {kind: rolebinding, ns: lesson-rbac, name: ci-bot-rb, expr: '.roleRef.kind=="Role" and .roleRef.name=="ci-bot-role" and any(.subjects[]; .kind=="ServiceAccount" and .name=="ci-bot")'}
+  - name: ci-bot can list Pods
+    can-i: {verb: list, resource: pods, ns: lesson-rbac, as: "system:serviceaccount:lesson-rbac:ci-bot"}
+  - name: ci-bot can watch Pods
+    can-i: {verb: watch, resource: pods, ns: lesson-rbac, as: "system:serviceaccount:lesson-rbac:ci-bot"}
+  - name: ci-bot cannot delete Pods
+    can-i: {verb: delete, resource: pods, ns: lesson-rbac, as: "system:serviceaccount:lesson-rbac:ci-bot", expect: "no"}

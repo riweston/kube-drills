@@ -1,0 +1,3 @@
+- **Break:** `k -n lesson-deploy set image deploy/web nginx=nginx:1.99-bogus`
+- **Look:** `k -n lesson-deploy get deploy web`
+- **Undo:** `k -n lesson-deploy rollout undo deploy web`

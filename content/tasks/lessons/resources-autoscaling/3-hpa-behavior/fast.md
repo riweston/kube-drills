@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-resources edit hpa api`, add `behavior: {scaleDown: {stabilizationWindowSeconds: 120}}` under `spec`.
+- **Docs:** search **Horizontal Pod Autoscaling**, Cmd+F `stabilizationWindowSeconds`.

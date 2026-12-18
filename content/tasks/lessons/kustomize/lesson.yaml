@@ -1,0 +1,10 @@
+id: kustomize
+title: Kustomize
+blurb: Work with a kustomization someone else wrote. Apply it, change a value, roll out new config, and remove it.
+sections:
+  - title: Apply
+    steps: [kz-apply]
+  - title: Change
+    steps: [kz-change, kz-config]
+  - title: Clean up
+    steps: [kz-remove]

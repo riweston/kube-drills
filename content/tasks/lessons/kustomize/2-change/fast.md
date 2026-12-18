@@ -1,0 +1,2 @@
+- **Edit:** `replicas: 4` in `overlays/prod/replicas.yaml`, `newTag: "1.27-alpine"` in `overlays/prod/kustomization.yaml`.
+- **Apply:** `k apply -k /opt/course/lesson-kustomize/overlays/prod`

@@ -1,0 +1,17 @@
+id: pv-release
+title: Release it
+domain: storage
+weight: 2
+tags: [pv, pvc, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-pv --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv pv-logs --ignore-not-found >/dev/null
+checks:
+  - name: log-writer and pvc-logs are gone
+    script: "! kubectl -n lesson-pv get deploy log-writer 2>/dev/null && ! kubectl -n lesson-pv get pvc pvc-logs 2>/dev/null"
+  - name: pv-logs still exists and is Released
+    timeout: 30s
+    resource: {kind: pv, name: pv-logs, expr: '.status.phase=="Released"'}
+  - name: status file says Released
+    file: {path: "{{.dir}}/status", equals: "Released"}

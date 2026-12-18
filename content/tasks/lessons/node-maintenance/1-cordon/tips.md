@@ -1,0 +1,2 @@
+- `k cordon cka-w2` sets `spec.unschedulable: true`. `k get nodes` shows `SchedulingDisabled`.
+- `k -n lesson-nodes get pod -o wide` shows which node each Pod is on.

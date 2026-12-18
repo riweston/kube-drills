@@ -1,0 +1,23 @@
+id: dyn-pvc
+title: Claim some storage
+domain: storage
+weight: 2
+tags: [pvc, storageclass, lesson]
+setup:
+  - namespaces: [lesson-dyn]
+  - run: |
+      k delete sc bulk --ignore-not-found >/dev/null
+      sc_default local-path
+cleanup:
+  - run: |
+      k delete ns lesson-dyn --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="bulk")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc bulk --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: PVC data asks for 100Mi ReadWriteOnce, no class set by you
+    resource: {kind: pvc, ns: lesson-dyn, name: data, expr: '.spec.resources.requests.storage=="100Mi" and (.spec.accessModes|index("ReadWriteOnce"))!=null and .spec.storageClassName=="local-path"'}
+  - name: class file says local-path
+    file: {path: "{{.dir}}/class", equals: "local-path"}
+  - name: status file says Pending
+    file: {path: "{{.dir}}/status", equals: "Pending"}

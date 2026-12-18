@@ -1,0 +1,20 @@
+id: m1-quota-predict
+title: ResourceQuota + LimitRange, predict the outcome
+domain: workloads-scheduling
+weight: 6
+hidden: true
+tags: [quota, limitrange]
+setup:
+  - namespaces: [m1-quota]
+checks:
+  - name: ResourceQuota team-quota
+    resource: {kind: resourcequota, ns: m1-quota, name: team-quota, expr: '.spec.hard.pods=="5" and .spec.hard["requests.cpu"]=="500m" and .spec.hard["limits.memory"]=="1Gi"'}
+  - name: LimitRange container-defaults
+    resource: {kind: limitrange, ns: m1-quota, name: container-defaults, expr: 'any(.spec.limits[]; .type=="Container" and .default.cpu=="100m" and .default.memory=="128Mi" and .defaultRequest.cpu=="50m" and .defaultRequest.memory=="64Mi" and .max.memory=="256Mi")'}
+  - name: filler wants 6 replicas
+    resource: {kind: deploy, ns: m1-quota, name: filler, expr: '.spec.replicas==6'}
+  - name: 5 Pods exist (the quota stops the 6th)
+    timeout: 30s
+    resource: {kind: pod, ns: m1-quota, selector: app=filler, expr: '(.items|length)==5'}
+  - name: pods file says 5
+    file: {path: "{{.dir}}/pods", equals: "5"}

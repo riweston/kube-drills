@@ -1,0 +1,25 @@
+id: m1-controller-manager
+title: "Troubleshoot: Deployment creates no Pods"
+domain: troubleshooting
+weight: 11
+hidden: true
+tags: [controller-manager, static-pods]
+setup_order: 1
+setup:
+  - namespaces: [m1-cm]
+  - run: |
+      backup_file $CP /etc/kubernetes/manifests/kube-controller-manager.yaml
+      sed -i 's#^    - kube-controller-manager$#    - kube-controller-manegar#' /etc/kubernetes/manifests/kube-controller-manager.yaml
+      sleep 20
+      k -n m1-cm create deploy recover --image={{.IMG_NGINX}} --replicas=2 >/dev/null
+cleanup:
+  - run: restore_file $CP /etc/kubernetes/manifests/kube-controller-manager.yaml
+checks:
+  - name: the controller-manager command is fixed
+    exec: {cmd: "grep -qx '    - kube-controller-manager' /etc/kubernetes/manifests/kube-controller-manager.yaml"}
+  - name: kube-controller-manager Pod Ready
+    timeout: 60s
+    resource: {kind: pod, ns: kube-system, name: kube-controller-manager-cka-cp, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}
+  - name: recover 2/2 ready
+    timeout: 90s
+    resource: {kind: deploy, ns: m1-cm, name: recover, expr: '.status.readyReplicas==2'}

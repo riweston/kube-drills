@@ -1,0 +1,3 @@
+- A second entry under `containers`. Both run side by side for the life of the Pod.
+- With two containers, `k exec` and `k logs` need `-c <name>` to pick one (or they pick the first).
+- `k get pod` now shows `READY 2/2`.

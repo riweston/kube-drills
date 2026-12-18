@@ -1,0 +1,8 @@
+id: etcd-backups
+title: etcd backups
+blurb: Find how to reach the cluster's etcd, talk to it with etcdctl, then take and check a snapshot.
+sections:
+  - title: Find it
+    steps: [et-find]
+  - title: Use etcdctl
+    steps: [et-health, et-snapshot]

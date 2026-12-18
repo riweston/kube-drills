@@ -1,0 +1,21 @@
+id: http-ingress
+title: Route a host with an Ingress
+domain: services-networking
+weight: 2
+tags: [ingress, lesson]
+setup:
+  - namespaces: [lesson-http]
+  - apply: ../../../../lib/ingressclass.yaml
+  - apply: ../../../../lib/gatewayclass.yaml
+  - run: |
+      for v in v1 v2; do
+        k -n lesson-http create deploy web-$v --image={{.IMG_NGINX}} >/dev/null
+        k -n lesson-http expose deploy web-$v --port=80 >/dev/null
+      done
+      openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=app.cka.local" -keyout {{.dir}}/tls.key -out {{.dir}}/tls.crt >/dev/null 2>&1
+      k -n lesson-http create secret tls web-tls --cert={{.dir}}/tls.crt --key={{.dir}}/tls.key >/dev/null
+checks:
+  - name: Ingress web uses IngressClass nginx
+    resource: {kind: ingress, ns: lesson-http, name: web, expr: '.spec.ingressClassName=="nginx"'}
+  - name: host app.cka.local, path / (Prefix) → web-v1:80
+    resource: {kind: ingress, ns: lesson-http, name: web, expr: '.spec.rules[0].host=="app.cka.local" and any(.spec.rules[0].http.paths[]; .path=="/" and .pathType=="Prefix" and .backend.service.name=="web-v1" and .backend.service.port.number==80)'}

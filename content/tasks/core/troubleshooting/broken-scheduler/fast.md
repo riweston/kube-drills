@@ -1,0 +1,4 @@
+- **Pending with no events means nothing is scheduling.** Check the scheduler: `k -n kube-system get pod | grep sched`
+- **Why:** `k -n kube-system logs kube-scheduler-cka-cp`. It names the file it can't open.
+- **What exists:** `ls /etc/kubernetes/*.conf`, then fix the path in `/etc/kubernetes/manifests/kube-scheduler.yaml`.
+- **Check:** `k -n {{.ns}} get pod -w`

@@ -1,0 +1,2 @@
+- **Find:** `ssh cka-w1 sudo crictl ps --name ticker`
+- **Logs:** `ssh cka-w1 sudo crictl logs <id>`

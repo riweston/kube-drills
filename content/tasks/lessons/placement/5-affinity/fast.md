@@ -1,0 +1,2 @@
+- **Docs:** search **Assigning Pods to Nodes**, copy the `requiredDuringScheduling...` block.
+- **Edit:** `k -n lesson-sched edit deploy app`, swap `nodeSelector` for that block.

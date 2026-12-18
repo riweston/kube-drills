@@ -1,0 +1,24 @@
+id: dyn-use
+title: Claim from the new default
+domain: storage
+weight: 2
+tags: [pvc, storageclass, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-dyn --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="bulk")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc bulk --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: PVC archive (200Mi) Bound via bulk
+    timeout: 60s
+    resource: {kind: pvc, ns: lesson-dyn, name: archive, expr: '.status.phase=="Bound" and .spec.storageClassName=="bulk" and .spec.resources.requests.storage=="200Mi"'}
+  - name: its PV has reclaim policy Retain
+    script: |
+      pv=$(kubectl -n lesson-dyn get pvc archive -o jsonpath='{.spec.volumeName}')
+      jqk pv "$pv" '.spec.persistentVolumeReclaimPolicy=="Retain"'
+  - name: Pod archiver Running with /archive mounted
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-dyn, name: archiver, expr: '.status.phase=="Running" and any(.spec.containers[0].volumeMounts[]; .mountPath=="/archive")'}
+  - name: data still uses local-path
+    resource: {kind: pvc, ns: lesson-dyn, name: data, expr: '.spec.storageClassName=="local-path"'}

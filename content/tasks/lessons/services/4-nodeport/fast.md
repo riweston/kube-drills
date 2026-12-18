@@ -1,0 +1,2 @@
+- **YAML:** `k -n lesson-svc expose deploy backend --name=backend-np --type=NodePort --port=80 --target-port=http $do > np.yaml`
+- **Edit:** add `nodePort: 30290` under the port, then `k apply -f np.yaml`.

@@ -1,0 +1,4 @@
+- **On the node:** `sudo systemctl status kubelet`. "disabled" plus "inactive" means `sudo systemctl enable --now kubelet`.
+- **Still failing?** `sudo journalctl -u kubelet -n 30 --no-pager`. The last error names the file or setting.
+- **Config lives in:** `/var/lib/kubelet/config.yaml`. `ls` any path it points to.
+- **Check:** `k get nodes -w`

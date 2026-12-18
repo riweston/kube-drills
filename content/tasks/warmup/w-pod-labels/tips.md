@@ -1,0 +1,2 @@
+- `k run -h` lists every flag: look for `--labels` and `--port`.
+- Check what you made: `k -n <ns> get pod web --show-labels` and `k -n <ns> get pod web -o yaml | grep -A3 ports`.

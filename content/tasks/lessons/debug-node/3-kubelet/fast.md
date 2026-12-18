@@ -1,0 +1,2 @@
+- **Look:** `ssh cka-w1 sudo systemctl status kubelet`
+- **Fix:** `ssh cka-w1 sudo systemctl enable --now kubelet`

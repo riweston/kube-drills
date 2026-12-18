@@ -1,0 +1,19 @@
+id: hl-template
+title: Render without installing
+domain: cluster-architecture
+weight: 2
+tags: [helm, lesson]
+cleanup:
+  - run: |
+      helm -n lesson-helm uninstall web >/dev/null 2>&1 || true
+      helm repo remove cka >/dev/null 2>&1 || true; as_user "helm repo remove cka >/dev/null 2>&1 || true"
+checks:
+  - name: "{{.dir}}/preview.yaml renders release preview from webapp-0.2.0"
+    script: |
+      f={{.dir}}/preview.yaml
+      grep -Eq '^kind: Deployment' $f && grep -Eq '^kind: Service' $f && grep -q 'name: preview' $f && grep -q 'webapp-0.2.0' $f
+  - name: with 3 replicas
+    script: |
+      grep -Eq '^ +replicas: 3' {{.dir}}/preview.yaml
+  - name: nothing was installed
+    script: "! helm -n lesson-helm status preview >/dev/null 2>&1"

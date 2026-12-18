@@ -1,0 +1,17 @@
+id: pl-affinity
+title: Either of two labels
+domain: workloads-scheduling
+weight: 2
+tags: [scheduling, affinity, lesson]
+cleanup:
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+checks:
+  - name: cka-w2 labelled disk=nvme
+    resource: {kind: node, name: cka-w2, expr: '.metadata.labels.disk=="nvme"'}
+  - name: app requires disk In (ssd, nvme) and has no nodeSelector
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: '(.spec.template.spec.nodeSelector // {})=={} and any(.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[]; .key=="disk" and .operator=="In" and (.values|sort)==["nvme","ssd"])'}
+  - name: 4 Pods running, on both workers
+    timeout: 90s
+    resource: {kind: pod, ns: lesson-sched, selector: app=app, expr: '(.items|length)==4 and all(.items[]; .status.phase=="Running") and ([.items[].spec.nodeName]|unique)==["cka-w1","cka-w2"]'}

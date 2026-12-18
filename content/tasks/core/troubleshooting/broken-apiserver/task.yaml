@@ -1,0 +1,27 @@
+id: broken-apiserver
+title: "Troubleshoot: kube-apiserver down"
+domain: troubleshooting
+weight: 8
+tags: [apiserver, static-pods, control-plane]
+setup:
+  - run: |
+      backup_file $CP /etc/kubernetes/manifests/kube-apiserver.yaml
+      m=/etc/kubernetes/manifests/kube-apiserver.yaml
+      sed -i 's#--etcd-servers=https://127.0.0.1:2379#--etcd-servers=https://127.0.0.1:2380#' $m
+      sed -i 's#^\( *\)- --authorization-mode=Node,RBAC$#&\n\1- --enable-admission-plugin=NodeRestriction#' $m
+      sleep 25
+cleanup:
+  - run: |
+      restore_file $CP /etc/kubernetes/manifests/kube-apiserver.yaml
+      wait_api || true
+checks:
+  - name: API /readyz ok
+    timeout: 120s
+    exec: {cmd: "kubectl get --raw=/readyz"}
+  - name: etcd-servers points at the client port 2379
+    exec: {cmd: "grep -q -- '--etcd-servers=https://127.0.0.1:2379' /etc/kubernetes/manifests/kube-apiserver.yaml"}
+  - name: the bogus flag is gone
+    script: "! grep -q -- '--enable-admission-plugin=' /etc/kubernetes/manifests/kube-apiserver.yaml"
+  - name: kube-apiserver Pod Ready
+    timeout: 60s
+    resource: {kind: pod, ns: kube-system, name: kube-apiserver-cka-cp, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}

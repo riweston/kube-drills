@@ -1,0 +1,9 @@
+id: dep-scale
+title: Scale it
+domain: workloads-scheduling
+weight: 2
+tags: [deployment, scale, lesson]
+checks:
+  - name: web has 4 ready replicas
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.replicas==4 and .status.readyReplicas==4'}

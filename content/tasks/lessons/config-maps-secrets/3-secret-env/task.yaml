@@ -1,0 +1,13 @@
+id: cms-secret-env
+title: A Secret value as an environment variable
+domain: workloads-scheduling
+weight: 2
+tags: [secret, env, lesson]
+checks:
+  - name: Secret db-creds has PASSWORD=s3cr3t
+    resource: {kind: secret, ns: lesson-config, name: db-creds, expr: '.data.PASSWORD=="czNjcjN0"'}
+  - name: app's DB_PASSWORD comes from key PASSWORD of db-creds
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: 'any(.spec.template.spec.containers[0].env[]?; .name=="DB_PASSWORD" and .valueFrom.secretKeyRef.name=="db-creds" and .valueFrom.secretKeyRef.key=="PASSWORD")'}
+  - name: DB_PASSWORD is s3cr3t inside the container
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-config exec deploy/app -- printenv DB_PASSWORD", equals: s3cr3t}

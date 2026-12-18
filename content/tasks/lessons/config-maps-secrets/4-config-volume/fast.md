@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-config edit deploy app`, add `volumes: [{name: config, configMap: {name: app-config}}]` to the Pod spec and `volumeMounts: [{name: config, mountPath: /etc/app, readOnly: true}]` to the container.
+- **Docs:** search **ConfigMaps**, Cmd+F `volumeMounts`.

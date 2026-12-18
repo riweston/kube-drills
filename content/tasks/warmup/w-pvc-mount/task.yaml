@@ -1,0 +1,17 @@
+id: w-pvc-mount
+title: Claim storage and mount it in a Pod
+domain: storage
+weight: 3
+hidden: true
+tags: [pvc, warmup]
+setup:
+  - namespaces: [wu-storage]
+checks:
+  - name: PVC data requests 100Mi ReadWriteOnce and is Bound
+    timeout: 60s
+    resource: {kind: pvc, ns: wu-storage, name: data, expr: '.spec.resources.requests.storage=="100Mi" and (.spec.accessModes|index("ReadWriteOnce"))!=null and .status.phase=="Bound"'}
+  - name: Pod writer mounts data at /data
+    resource: {kind: pod, ns: wu-storage, name: writer, expr: '(.spec.volumes[]? | select(.persistentVolumeClaim.claimName=="data") | .name) as $v | any(.spec.containers[0].volumeMounts[]?; .name==$v and .mountPath=="/data")'}
+  - name: /data/hello holds "hello"
+    timeout: 60s
+    exec: {cmd: "kubectl -n wu-storage exec writer -- cat /data/hello", equals: hello}

@@ -1,0 +1,28 @@
+id: acc-audit
+title: Find out what an account may do
+domain: cluster-architecture
+weight: 2
+tags: [rbac, can-i, lesson]
+setup:
+  - namespaces: [lesson-access]
+  - run: |
+      k -n lesson-access create sa reporter >/dev/null
+      k apply -f - >/dev/null <<'YAML'
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: reporter, namespace: lesson-access}
+      rules:
+        - {apiGroups: [""], resources: [secrets], verbs: [get, list]}
+        - {apiGroups: [""], resources: [configmaps], verbs: [get, list, watch, update]}
+      ---
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: reporter, namespace: lesson-access}
+      roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: reporter}
+      subjects: [{kind: ServiceAccount, name: reporter, namespace: lesson-access}]
+      YAML
+checks:
+  - name: secret-verbs holds get and list
+    file: {path: "{{.dir}}/secret-verbs", lines: [get, list]}
+  - name: default-secrets says no
+    file: {path: "{{.dir}}/default-secrets", equals: "no"}

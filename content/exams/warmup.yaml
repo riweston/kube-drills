@@ -1,0 +1,13 @@
+title: Warm-up (8 short questions)
+description: One idea per question, 30 minutes. Pods, Services, ConfigMaps, storage, RBAC, scheduling, logs and a simple fix. Start here before the starter mock.
+duration: 30m
+pass: 66
+questions:
+  - {task: w-pod-labels, weight: 12}
+  - {task: w-scale-expose, weight: 13}
+  - {task: w-configmap-env, weight: 13}
+  - {task: w-pod-logs, weight: 10}
+  - {task: w-sa-role, weight: 13}
+  - {task: w-pvc-mount, weight: 13}
+  - {task: w-node-selector, weight: 13}
+  - {task: w-fix-image, weight: 13}

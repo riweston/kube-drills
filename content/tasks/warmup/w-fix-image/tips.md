@@ -1,0 +1,2 @@
+- `k get pods` shows the status; `k describe pod` shows why in the Events at the bottom.
+- `k set image deploy/<name> <container>=<image>` changes it in place. The container name is in `k get deploy <name> -o yaml`.

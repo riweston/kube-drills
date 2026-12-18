@@ -1,0 +1,24 @@
+id: np-first
+title: Let only the frontend reach the backend
+domain: services-networking
+weight: 2
+tags: [networkpolicy, lesson]
+setup:
+  - namespaces: [lesson-np, lesson-np-ops, lesson-np-other]
+  - run: |
+      for a in frontend backend db; do
+        k -n lesson-np run $a --image={{.IMG_NGINX}} -l app=$a --port=80 >/dev/null
+        k -n lesson-np expose pod $a --port=80 >/dev/null
+      done
+      wait_ready lesson-np app 120s
+checks:
+  - name: NetworkPolicy allow-frontend-to-backend selects backend
+    resource: {kind: netpol, ns: lesson-np, name: allow-frontend-to-backend, expr: '.spec.podSelector.matchLabels.app=="backend"'}
+  - name: frontend → backend allowed
+    timeout: 30s
+    probe: {ns: lesson-np, labels: {app: frontend}, url: "http://backend"}
+  - name: other Pod → backend blocked
+    timeout: 30s
+    probe: {ns: lesson-np, labels: {app: random}, url: "http://backend", expect: deny}
+  - name: other Pod → db still allowed
+    probe: {ns: lesson-np, labels: {app: random}, url: "http://db"}

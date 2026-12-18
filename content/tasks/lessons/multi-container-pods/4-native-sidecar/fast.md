@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-pods edit deploy site`, move `ticker` under `initContainers` and add `restartPolicy: Always`.
+- **Docs:** search **Sidecar Containers**, Cmd+F `restartPolicy: Always`.

@@ -1,0 +1,3 @@
+- `spec.podSelector` picks the Pods the policy protects. `ingress[].from` says who may come in.
+- Once any policy selects a Pod, that Pod only accepts what some policy allows.
+- Test it: `k -n lesson-np run t --rm -it --image=busybox --restart=Never -l app=frontend -- wget -qO- -T2 backend`

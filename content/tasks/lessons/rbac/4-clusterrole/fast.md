@@ -1,0 +1,2 @@
+- **Role:** `k create clusterrole node-reader --verb=get,list,watch --resource=nodes`
+- **Binding:** `k create clusterrolebinding ci-bot-nodes --clusterrole=node-reader --serviceaccount=lesson-rbac:ci-bot`

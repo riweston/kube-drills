@@ -1,0 +1,10 @@
+id: debug-node
+title: Debugging on the node
+blurb: When kubectl isn't enough. Find containers with crictl, bring a kubelet back, and read control-plane logs from the node.
+sections:
+  - title: Containers
+    steps: [nd-crictl, nd-inspect]
+  - title: The kubelet
+    steps: [nd-kubelet]
+  - title: The control plane
+    steps: [nd-control-plane]

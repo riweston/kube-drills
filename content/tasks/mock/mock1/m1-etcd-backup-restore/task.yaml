@@ -1,0 +1,32 @@
+id: m1-etcd-backup-restore
+title: etcd backup and restore
+domain: cluster-architecture
+weight: 12
+hidden: true
+tags: [etcd]
+setup_order: 2        # snapshot after every other question's setup, so a restore loses nothing
+warn: Restoring rolls the cluster back to the snapshot. Do this question FIRST or you lose other work.
+vars:
+  nonce: {random: 6}
+setup:
+  - namespaces: [m1-etcd]
+  - run: |
+      k -n m1-etcd create configmap app-settings --from-literal=mode=prod >/dev/null
+      etcd_ctl snapshot save {{.dir}}/provided.db >/dev/null
+      k -n m1-etcd delete configmap app-settings >/dev/null
+cleanup:
+  - run: |   # make sure no component keeps caches from before the restore
+      for c in kube-apiserver kube-controller-manager kube-scheduler; do crictl stop $(crictl ps --name $c -q) >/dev/null 2>&1 || true; done
+      sleep 15; wait_api || true
+      k -n kube-system rollout restart deploy/coredns ds/kube-proxy ds/calico-node >/dev/null 2>&1 || true
+checks:
+  - name: backup.db is a valid snapshot
+    exec: {cmd: "etcdutl snapshot status {{.dir}}/backup.db -w json | jq -e '.revision > 0'"}
+  - name: etcd runs from /var/lib/etcd-m1-{{.nonce}}
+    exec: {cmd: "grep -q /var/lib/etcd-m1-{{.nonce}} /etc/kubernetes/manifests/etcd.yaml"}
+  - name: API healthy
+    timeout: 120s
+    exec: {cmd: "kubectl get --raw=/readyz"}
+  - name: ConfigMap m1-etcd/app-settings is back
+    timeout: 60s
+    resource: {kind: configmap, ns: m1-etcd, name: app-settings}

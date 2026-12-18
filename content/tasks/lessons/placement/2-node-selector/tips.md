@@ -1,0 +1,3 @@
+- `k label node cka-w1 disk=ssd`. Check with `k get node -L disk`.
+- In `k edit`, delete the `nodeName` line and add `nodeSelector: {disk: ssd}` in the same place.
+- A Pod with a nodeSelector only goes to nodes that have *all* its labels.

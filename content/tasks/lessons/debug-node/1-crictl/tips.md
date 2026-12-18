@@ -1,0 +1,3 @@
+- `ssh cka-w1`, then `sudo crictl ps` lists running containers. `--name ticker` filters.
+- `crictl pods` lists Pod sandboxes. `crictl logs <id>` prints a container's logs.
+- The ID column is shortened. That's fine: crictl accepts any unique prefix.

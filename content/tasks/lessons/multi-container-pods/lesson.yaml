@@ -1,0 +1,8 @@
+id: multi-container-pods
+title: Pods with more than one container
+blurb: Share a volume, prepare it with an init container, then add a sidecar and make it a native one.
+sections:
+  - title: Shared volume
+    steps: [mc-emptydir, mc-init]
+  - title: Sidecars
+    steps: [mc-sidecar, mc-native-sidecar]

@@ -1,0 +1,2 @@
+- **Quota:** `k -n lesson-resources create quota team-quota --hard=pods=5,requests.cpu=500m,requests.memory=512Mi`
+- **Used:** `k -n lesson-resources describe quota team-quota`, then `echo <Used value> > {{.dir}}/cpu-used`

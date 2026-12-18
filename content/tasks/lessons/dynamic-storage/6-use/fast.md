@@ -1,0 +1,1 @@
+- **Reuse:** `k -n lesson-dyn get pvc data -o yaml` and `k -n lesson-dyn get pod reader -o yaml` as templates.

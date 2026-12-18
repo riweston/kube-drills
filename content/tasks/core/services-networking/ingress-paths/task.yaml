@@ -1,0 +1,23 @@
+id: ingress-paths
+title: Ingress resource
+domain: services-networking
+weight: 4
+tags: [ingress]
+vars:
+  ns: {default: ingress-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: |
+      for a in shop blog; do k -n {{.ns}} create deploy $a --image={{.IMG_NGINX}} >/dev/null; k -n {{.ns}} expose deploy $a --port=80 >/dev/null; done
+  - apply: ../../../../lib/ingressclass.yaml
+checks:
+  - name: ingressClassName nginx
+    resource: {kind: ingress, ns: "{{.ns}}", name: main, expr: '.spec.ingressClassName=="nginx"'}
+  - name: host cka.local
+    resource: {kind: ingress, ns: "{{.ns}}", name: main, expr: '.spec.rules[0].host=="cka.local"'}
+  - name: /shop (Prefix) → shop:80
+    resource: {kind: ingress, ns: "{{.ns}}", name: main, expr: 'any(.spec.rules[0].http.paths[]; .path=="/shop" and .pathType=="Prefix" and .backend.service.name=="shop" and .backend.service.port.number==80)'}
+  - name: /blog (Exact) → blog:80
+    resource: {kind: ingress, ns: "{{.ns}}", name: main, expr: 'any(.spec.rules[0].http.paths[]; .path=="/blog" and .pathType=="Exact" and .backend.service.name=="blog" and .backend.service.port.number==80)'}
+  - name: rewrite-target annotation
+    resource: {kind: ingress, ns: "{{.ns}}", name: main, expr: '.metadata.annotations["nginx.ingress.kubernetes.io/rewrite-target"]=="/"'}

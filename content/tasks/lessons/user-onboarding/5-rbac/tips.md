@@ -1,0 +1,2 @@
+- Same as for a ServiceAccount, with `--user=sam` instead of `--serviceaccount`.
+- The User name is the certificate's CN. Groups come from its O fields (`--group=` binds a group).

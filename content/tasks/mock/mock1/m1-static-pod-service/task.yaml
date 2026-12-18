@@ -1,0 +1,23 @@
+id: m1-static-pod-service
+title: Static Pod + ClusterIP Service
+domain: workloads-scheduling
+weight: 6
+hidden: true
+tags: [static-pod, service]
+node: cka-w1
+setup:
+  - run: &clean |
+      on $W1 "grep -l 'name: static-cache' /etc/kubernetes/manifests/* 2>/dev/null | xargs -r rm -f"
+      k delete svc static-cache --ignore-not-found >/dev/null
+cleanup:
+  - run: *clean
+checks:
+  - name: mirror Pod static-cache-cka-w1 Ready
+    timeout: 45s
+    resource: {kind: pod, ns: default, name: static-cache-cka-w1, expr: 'any(.status.conditions[]?; .type=="Ready" and .status=="True")'}
+  - name: requests 10m / 20Mi
+    resource: {kind: pod, ns: default, name: static-cache-cka-w1, expr: '.spec.containers[0].resources.requests as $r | $r.cpu=="10m" and $r.memory=="20Mi"'}
+  - name: Service static-cache is ClusterIP on port 80
+    resource: {kind: svc, ns: default, name: static-cache, expr: '.spec.type=="ClusterIP" and .spec.ports[0].port==80'}
+  - name: http://static-cache.default reachable in-cluster
+    probe: {ns: default, url: "http://static-cache.default", match: 'nginx'}

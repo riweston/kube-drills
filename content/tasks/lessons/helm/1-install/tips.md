@@ -1,0 +1,3 @@
+- `helm repo add <name> <url>`, then `helm search repo cka --versions`.
+- `helm install <release> <chart> --version <v> --set key=value -n <ns>`.
+- `helm show values cka/webapp` lists what you can set.

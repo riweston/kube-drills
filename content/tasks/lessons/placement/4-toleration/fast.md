@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-sched edit deploy app`, add `tolerations: [{key: dedicated, operator: Equal, value: fast, effect: NoSchedule}]`.
+- **Docs:** search **Taints and Tolerations**, copy the first toleration.

@@ -1,0 +1,4 @@
+- If `k describe pod` shows **no events at all**, nothing tried to schedule it. Look at the scheduler.
+- `k -n kube-system get pods | grep scheduler`, then `crictl ps -a | grep scheduler` and `crictl logs` if it isn't Running.
+- Scheduler manifest: `/etc/kubernetes/manifests/kube-scheduler.yaml`. Compare it with the controller-manager's for paths.
+- If there are events like *0/3 nodes are available*, the problem is taints, resources, or a `nodeSelector` or affinity instead.

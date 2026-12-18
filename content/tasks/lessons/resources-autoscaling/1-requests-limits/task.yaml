@@ -1,0 +1,17 @@
+id: res-requests-limits
+title: Set requests and limits
+domain: workloads-scheduling
+weight: 2
+tags: [resources, lesson]
+setup:
+  - namespaces: [lesson-resources]
+  - apply: api.yaml
+  - run: wait_deploy lesson-resources api
+checks:
+  - name: requests cpu=100m memory=64Mi
+    resource: {kind: deploy, ns: lesson-resources, name: api, expr: '.spec.template.spec.containers[0].resources.requests as $r | $r.cpu=="100m" and $r.memory=="64Mi"'}
+  - name: limits cpu=200m memory=128Mi
+    resource: {kind: deploy, ns: lesson-resources, name: api, expr: '.spec.template.spec.containers[0].resources.limits as $r | $r.cpu=="200m" and $r.memory=="128Mi"'}
+  - name: rollout finished
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-resources, name: api, expr: '.status.updatedReplicas==1 and .status.readyReplicas==1 and .status.replicas==1'}

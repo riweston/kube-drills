@@ -1,0 +1,2 @@
+- **One pipe:** `k -n wu-logs logs batch | grep ERROR > {{.dir}}/errors.log`
+- **Many Pods?** `k logs -l app=x` takes a label selector. `--tail` and `--since` are in `k logs -h`.

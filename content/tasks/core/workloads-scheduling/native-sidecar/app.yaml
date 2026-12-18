@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: logger-app, namespace: "{{.ns}}"}
+spec:
+  selector: {matchLabels: {app: logger-app}}
+  template:
+    metadata: {labels: {app: logger-app}}
+    spec:
+      containers:
+      - name: app
+        image: "{{.IMG_BUSYBOX}}"
+        command: [sh, -c, 'mkdir -p /var/log/app; while true; do echo "tick $(date)" >> /var/log/app/app.log; sleep 2; done']

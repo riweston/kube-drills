@@ -1,0 +1,3 @@
+- `k -n lesson-svc describe svc backend-svc` lists the endpoints too.
+- `k get endpointslices -l kubernetes.io/service-name=backend-svc` shows one slice with all the Pod IPs.
+- A Service with no endpoints is the first thing to check when it "doesn't work": usually a selector typo.

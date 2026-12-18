@@ -1,0 +1,5 @@
+- The target version: `k get nodes` (the control plane's kubelet), or `kubeadm version` on `cka-cp`.
+- To move to another minor version, change the version in `/etc/apt/sources.list.d/kubernetes.list`, then run `apt update` and `apt-cache madison kubeadm` to list exact versions.
+- The packages are held. Use `apt-mark unhold` first, then `apt-mark hold` again afterwards.
+- On the control plane, `kubeadm token create --print-join-command` gives you the join command.
+- In the docs, search **"Upgrading kubeadm clusters"** and **"Changing The Kubernetes Package Repository"**.

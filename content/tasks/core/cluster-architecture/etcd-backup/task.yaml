@@ -1,0 +1,10 @@
+id: etcd-backup
+title: etcd snapshot backup
+domain: cluster-architecture
+weight: 6
+tags: [etcd, backup]
+checks:
+  - name: snapshot is a valid etcd snapshot
+    exec: {cmd: "etcdutl snapshot status {{.dir}}/etcd-snapshot.db -w json | jq -e '.revision > 0'"}
+  - name: data-dir is /var/lib/etcd
+    file: {path: "{{.dir}}/data-dir", matches: '^/var/lib/etcd[^/\s]*/?\s*$'}

@@ -1,0 +1,12 @@
+id: http-tls
+title: Add an HTTPS listener
+domain: services-networking
+weight: 2
+tags: [gateway-api, tls, lesson]
+checks:
+  - name: listener https on 443, HTTPS, hostname app.cka.local
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: lesson-http, name: web-gw, expr: 'any(.spec.listeners[]; .name=="https" and .port==443 and .protocol=="HTTPS" and .hostname=="app.cka.local")'}
+  - name: TLS terminated with Secret web-tls
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: lesson-http, name: web-gw, expr: 'any(.spec.listeners[]; .name=="https" and .tls.certificateRefs[0].name=="web-tls" and ((.tls.mode // "Terminate")=="Terminate"))'}
+  - name: the http listener is still there
+    resource: {kind: gateways.gateway.networking.k8s.io, ns: lesson-http, name: web-gw, expr: 'any(.spec.listeners[]; .name=="http" and .port==80)'}

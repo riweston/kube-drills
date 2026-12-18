@@ -1,0 +1,10 @@
+id: http-route
+title: Attach an HTTPRoute
+domain: services-networking
+weight: 2
+tags: [gateway-api, httproute, lesson]
+checks:
+  - name: HTTPRoute web-route attached to web-gw for app.cka.local
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: lesson-http, name: web-route, expr: 'any(.spec.parentRefs[]; .name=="web-gw") and (.spec.hostnames|index("app.cka.local"))!=null'}
+  - name: sends traffic to web-v1:80
+    resource: {kind: httproutes.gateway.networking.k8s.io, ns: lesson-http, name: web-route, expr: 'any(.spec.rules[]; any(.backendRefs[]?; .name=="web-v1" and .port==80))'}

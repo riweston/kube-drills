@@ -1,0 +1,1 @@
+- **One command:** `helm -n lesson-helm uninstall web`

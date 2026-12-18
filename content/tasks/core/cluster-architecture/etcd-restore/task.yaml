@@ -1,0 +1,33 @@
+id: etcd-restore
+title: etcd restore from snapshot
+domain: cluster-architecture
+weight: 8
+tags: [etcd, restore]
+warn: Restores roll the whole cluster back to the snapshot. Expect the API to be down for a minute.
+vars:
+  nonce: {random: 6}
+setup:
+  - namespaces: [etcd-lab]
+  - run: |
+      k -n etcd-lab create configmap marker --from-literal=before=yes >/dev/null
+      etcd_ctl snapshot save {{.dir}}/snapshot.db >/dev/null
+      k -n etcd-lab delete configmap marker >/dev/null
+      k -n etcd-lab create configmap after-snapshot --from-literal=x=y >/dev/null
+cleanup:
+  - run: |   # make sure no component keeps caches from before the restore
+      for c in kube-apiserver kube-controller-manager kube-scheduler; do crictl stop $(crictl ps --name $c -q) >/dev/null 2>&1 || true; done
+      sleep 15; wait_api || true
+      k -n kube-system rollout restart deploy/coredns ds/kube-proxy ds/calico-node >/dev/null 2>&1 || true
+checks:
+  - name: etcd manifest uses /var/lib/etcd-restore-{{.nonce}}
+    exec: {cmd: "grep -q /var/lib/etcd-restore-{{.nonce}} /etc/kubernetes/manifests/etcd.yaml"}
+  - name: the restored data dir has member data
+    exec: {cmd: "test -d /var/lib/etcd-restore-{{.nonce}}/member"}
+  - name: API server healthy
+    timeout: 120s
+    exec: {cmd: "kubectl get --raw=/readyz"}
+  - name: ConfigMap etcd-lab/marker is back
+    timeout: 60s
+    resource: {kind: configmap, ns: etcd-lab, name: marker}
+  - name: ConfigMap etcd-lab/after-snapshot is gone
+    resource: {kind: configmap, ns: etcd-lab, name: after-snapshot, absent: true}

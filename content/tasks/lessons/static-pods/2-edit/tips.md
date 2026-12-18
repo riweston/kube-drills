@@ -1,0 +1,3 @@
+- `ssh cka-w1`, then `sudo vi` the manifest in `/etc/kubernetes/manifests/`.
+- The kubelet notices the change and recreates the Pod within a few seconds.
+- Labels go under `metadata.labels`. Requests go under the container's `resources.requests`.

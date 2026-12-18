@@ -1,0 +1,23 @@
+id: native-sidecar
+title: Native sidecar container
+domain: workloads-scheduling
+weight: 5
+tags: [sidecar, initcontainers, volumes]
+vars:
+  ns: {default: sidecar-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - apply: app.yaml
+checks:
+  - name: log-shipper is an initContainer with restartPolicy Always
+    resource: {kind: deploy, ns: "{{.ns}}", name: logger-app, expr: 'any(.spec.template.spec.initContainers[]?; .name=="log-shipper" and .restartPolicy=="Always")'}
+  - name: emptyDir volume logs
+    resource: {kind: deploy, ns: "{{.ns}}", name: logger-app, expr: 'any(.spec.template.spec.volumes[]?; .name=="logs" and has("emptyDir"))'}
+  - name: both containers mount logs at /var/log/app
+    resource: {kind: deploy, ns: "{{.ns}}", name: logger-app, expr: '[.spec.template.spec.containers[0], (.spec.template.spec.initContainers[]?|select(.name=="log-shipper"))] | length==2 and all(any(.volumeMounts[]?; .name=="logs" and .mountPath=="/var/log/app"))'}
+  - name: rollout complete
+    timeout: 60s
+    resource: {kind: deploy, ns: "{{.ns}}", name: logger-app, expr: '.status.readyReplicas==1 and .status.updatedReplicas==1 and (.status.replicas==1)'}
+  - name: sidecar logs show the ticks
+    timeout: 20s
+    exec: {cmd: "kubectl -n {{.ns}} logs deploy/logger-app -c log-shipper --tail=5", matches: 'tick'}

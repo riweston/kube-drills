@@ -1,0 +1,28 @@
+id: rollout-rollback
+title: Rolling update, history and rollback
+domain: workloads-scheduling
+weight: 4
+tags: [deployment, rollout]
+vars:
+  ns: {default: rollout-lab}
+  app: {choices: [shop, cart, checkout]}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: |
+      k -n {{.ns}} create deploy {{.app}} --image={{.IMG_NGINX_OLD}} --replicas=3 >/dev/null
+      wait_deploy {{.ns}} {{.app}}
+      k -n {{.ns}} set image deploy/{{.app}} nginx={{.IMG_NGINX}} >/dev/null
+      wait_deploy {{.ns}} {{.app}}
+      k -n {{.ns}} set image deploy/{{.app}} nginx=nginx:1.99-bogus >/dev/null
+checks:
+  - name: revision file says 1
+    file: {path: "{{.dir}}/revision", equals: "1"}
+  - name: image is back to {{.IMG_NGINX_OLD}}
+    resource: {kind: deploy, ns: "{{.ns}}", name: "{{.app}}", expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX_OLD}}"'}
+  - name: 3/3 replicas ready
+    timeout: 60s
+    resource: {kind: deploy, ns: "{{.ns}}", name: "{{.app}}", expr: '.status.readyReplicas==3 and .status.updatedReplicas==3'}
+  - name: maxSurge=1 maxUnavailable=0
+    resource: {kind: deploy, ns: "{{.ns}}", name: "{{.app}}", expr: '.spec.strategy.rollingUpdate.maxSurge==1 and .spec.strategy.rollingUpdate.maxUnavailable==0'}
+  - name: change-cause annotation set
+    resource: {kind: deploy, ns: "{{.ns}}", name: "{{.app}}", expr: '.metadata.annotations["kubernetes.io/change-cause"]=="rollback to 1.26"'}

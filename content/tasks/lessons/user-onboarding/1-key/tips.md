@@ -1,0 +1,3 @@
+- `openssl genrsa -out <file> 2048` makes the key.
+- `openssl req -new -key <key> -subj "/CN=sam" -out <file>` makes the request.
+- Add `/O=<group>` to the subject to put the user in a group, e.g. `/CN=sam/O=dev`.

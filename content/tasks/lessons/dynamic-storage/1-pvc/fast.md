@@ -1,0 +1,2 @@
+- **Docs:** search **Persistent Volumes**, Cmd+F `kind: PersistentVolumeClaim`; drop `storageClassName` and `selector`.
+- **Check:** `k -n lesson-dyn get pvc`

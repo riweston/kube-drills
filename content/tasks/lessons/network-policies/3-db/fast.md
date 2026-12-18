@@ -1,0 +1,1 @@
+- **Copy:** `k -n lesson-np get netpol allow-frontend-to-backend -o yaml > db.yaml`, change the name and labels, apply.

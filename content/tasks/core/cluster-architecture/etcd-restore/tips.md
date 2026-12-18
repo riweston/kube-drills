@@ -1,0 +1,4 @@
+- A restore needs no certs and no running etcd: `etcdutl snapshot restore <file> --data-dir <new dir>`. In the docs, search **"Operating etcd clusters"**, section *Restoring an etcd cluster*.
+- Point etcd at the new data by changing the `hostPath` of the `etcd-data` volume in `/etc/kubernetes/manifests/etcd.yaml`. The kubelet then recreates the Pod.
+- While it restarts: `watch crictl ps`. The API comes back after etcd does, which can take 1–2 minutes.
+- If objects look stale afterwards, restart the other control-plane containers. The docs also suggest `--bump-revision` and `--mark-compacted` for this.

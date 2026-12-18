@@ -1,0 +1,1 @@
+- **Edit:** `k -n lesson-http edit httproute web-route`, add a rule with `matches: [{path: {type: PathPrefix, value: /v2}}]`.

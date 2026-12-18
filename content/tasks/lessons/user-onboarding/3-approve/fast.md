@@ -1,0 +1,2 @@
+- **Approve:** `k certificate approve sam`
+- **Collect:** `k get csr sam -o jsonpath='{.status.certificate}' | base64 -d > sam.crt`

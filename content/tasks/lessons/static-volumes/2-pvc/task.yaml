@@ -1,0 +1,17 @@
+id: pv-claim
+title: Claim it
+domain: storage
+weight: 2
+tags: [pvc, pv, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-pv --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv pv-logs --ignore-not-found >/dev/null
+checks:
+  - name: PVC pvc-logs asks for 500Mi, class manual
+    resource: {kind: pvc, ns: lesson-pv, name: pvc-logs, expr: '.spec.resources.requests.storage=="500Mi" and .spec.storageClassName=="manual"'}
+  - name: pvc-logs is Bound to pv-logs
+    timeout: 30s
+    resource: {kind: pvc, ns: lesson-pv, name: pvc-logs, expr: '.status.phase=="Bound" and .spec.volumeName=="pv-logs"'}
+  - name: capacity file says 1Gi
+    file: {path: "{{.dir}}/capacity", equals: "1Gi"}

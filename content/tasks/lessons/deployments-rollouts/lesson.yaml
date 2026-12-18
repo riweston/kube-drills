@@ -1,0 +1,12 @@
+id: deployments-rollouts
+title: Deployments and rollouts
+blurb: Create one Deployment, roll new versions out, recover from a bad one, and tune how updates happen.
+sections:
+  - title: Create and scale
+    steps: [dep-create, dep-scale]
+  - title: Roll out
+    steps: [dep-set-image, dep-history]
+  - title: Roll back
+    steps: [dep-bad-rollout, dep-undo-to-revision]
+  - title: Strategy
+    steps: [dep-strategy]

@@ -1,0 +1,17 @@
+id: nd-kubelet
+title: Bring a kubelet back
+domain: troubleshooting
+weight: 2
+tags: [kubelet, node, lesson]
+cleanup:
+  - run: |
+      on $W1 "systemctl enable --now kubelet >/dev/null 2>&1"
+      wait_node $W1 120s || true
+checks:
+  - name: status file says NotReady
+    file: {path: "{{.dir}}/status", matches: 'NotReady'}
+  - name: cka-w1 is Ready
+    timeout: 90s
+    resource: {kind: node, name: cka-w1, expr: 'any(.status.conditions[]; .type=="Ready" and .status=="True")'}
+  - name: kubelet enabled at boot
+    exec: {node: cka-w1, cmd: systemctl is-enabled kubelet, equals: enabled}

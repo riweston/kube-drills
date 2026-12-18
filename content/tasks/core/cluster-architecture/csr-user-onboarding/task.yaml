@@ -1,0 +1,28 @@
+id: csr-user-onboarding
+title: Onboard a user with the CSR API + kubeconfig
+domain: cluster-architecture
+weight: 6
+tags: [csr, certificates, kubeconfig, rbac]
+vars:
+  user: {choices: [jane, omar, priya]}
+  ns: {choices: [dev, analytics, frontend]}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: k delete csr {{.user}} --ignore-not-found >/dev/null
+cleanup:
+  - run: k delete csr {{.user}} --ignore-not-found >/dev/null
+checks:
+  - name: CSR {{.user}} approved and issued
+    resource: {kind: csr, name: "{{.user}}", expr: 'any(.status.conditions[]?; .type=="Approved") and ((.status.certificate // "")|length>0)'}
+  - name: CSR signer is kube-apiserver-client
+    resource: {kind: csr, name: "{{.user}}", expr: '.spec.signerName=="kubernetes.io/kube-apiserver-client"'}
+  - name: "{{.user}}.crt has CN={{.user}}"
+    exec: {cmd: "openssl x509 -in {{.dir}}/{{.user}}.crt -noout -subject", matches: 'CN *= *{{.user}}$'}
+  - name: RoleBinding {{.user}}-view → ClusterRole view for User {{.user}}
+    resource: {kind: rolebinding, ns: "{{.ns}}", name: "{{.user}}-view", expr: '.roleRef.kind=="ClusterRole" and .roleRef.name=="view" and any(.subjects[]; .kind=="User" and .name=="{{.user}}")'}
+  - name: kubeconfig current-context is {{.user}}
+    exec: {cmd: "KUBECONFIG={{.dir}}/kubeconfig kubectl config current-context", equals: "{{.user}}"}
+  - name: kubeconfig can list Pods in {{.ns}}
+    exec: {cmd: "KUBECONFIG={{.dir}}/kubeconfig kubectl get pods -n {{.ns}}"}
+  - name: kubeconfig cannot list Pods in default
+    script: "! KUBECONFIG={{.dir}}/kubeconfig kubectl get pods -n default"

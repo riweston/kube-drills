@@ -1,0 +1,21 @@
+id: broken-kubelet
+title: "Troubleshoot: worker node NotReady"
+domain: troubleshooting
+weight: 8
+tags: [kubelet, node]
+node: cka-w1
+setup:
+  - script: break.sh
+cleanup:
+  - run: |
+      restore_file $W1 /var/lib/kubelet/config.yaml
+      on $W1 "systemctl enable --now kubelet >/dev/null 2>&1; systemctl restart kubelet"
+      wait_node $W1 120s || true
+checks:
+  - name: cka-w1 is Ready
+    timeout: 60s
+    resource: {kind: node, name: cka-w1, expr: 'any(.status.conditions[]; .type=="Ready" and .status=="True")'}
+  - name: kubelet enabled at boot
+    exec: {node: cka-w1, cmd: systemctl is-enabled kubelet, equals: enabled}
+  - name: kubelet clientCAFile is the cluster CA
+    exec: {node: cka-w1, cmd: "grep -E 'clientCAFile: */etc/kubernetes/pki/ca.crt' /var/lib/kubelet/config.yaml"}

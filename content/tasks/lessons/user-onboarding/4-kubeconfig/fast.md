@@ -1,0 +1,1 @@
+- **Four commands:** `kubectl config set-cluster`, `set-credentials --embed-certs`, `set-context`, `use-context`, all with `--kubeconfig=...`.

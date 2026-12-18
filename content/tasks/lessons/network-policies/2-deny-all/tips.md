@@ -1,0 +1,3 @@
+- `podSelector: {}` selects every Pod in the Namespace.
+- `policyTypes: [Ingress]` with no `ingress` rules allows nothing in.
+- Policies never deny: each one only allows. Traffic gets through if *any* policy allows it.

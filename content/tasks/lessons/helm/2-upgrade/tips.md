@@ -1,0 +1,3 @@
+- A plain `helm upgrade` resets every value you don't pass again. `--reuse-values` keeps them.
+- `helm get values web` shows what's set now.
+- `helm history web` now has 2 revisions.

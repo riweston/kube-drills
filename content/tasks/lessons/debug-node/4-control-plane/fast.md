@@ -1,0 +1,2 @@
+- **Folder:** `ls /var/log/pods | grep scheduler`
+- **Logs:** `sudo crictl logs $(sudo crictl ps --name kube-scheduler -q) 2>&1`

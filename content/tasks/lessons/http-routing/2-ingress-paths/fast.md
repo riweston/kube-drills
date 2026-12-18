@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-http edit ingress web`, duplicate the path entry, change it to `/v2` → `web-v2`.
+- **Annotate:** `k -n lesson-http annotate ingress web nginx.ingress.kubernetes.io/rewrite-target=/`

@@ -1,0 +1,15 @@
+id: svc-clusterip
+title: Put a Service in front
+domain: services-networking
+weight: 2
+tags: [service, lesson]
+setup:
+  - namespaces: [lesson-svc]
+  - apply: backend.yaml
+  - run: wait_deploy lesson-svc backend
+checks:
+  - name: Service backend-svc is ClusterIP, port 8080 → targetPort http
+    resource: {kind: svc, ns: lesson-svc, name: backend-svc, expr: '.spec.type=="ClusterIP" and .spec.ports[0].port==8080 and .spec.ports[0].targetPort=="http"'}
+  - name: http://backend-svc:8080 works in-cluster
+    timeout: 30s
+    probe: {ns: lesson-svc, url: "http://backend-svc:8080", match: 'It works'}

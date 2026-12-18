@@ -1,0 +1,3 @@
+- **Contexts:** `k config get-contexts -o name --kubeconfig {{.dir}}/kubeconfig > {{.dir}}/contexts`
+- **Server:** `k config view --kubeconfig {{.dir}}/kubeconfig`, follow `ops-west` → cluster `west` → `server`.
+- **CN:** `k config view --raw --kubeconfig {{.dir}}/kubeconfig -o jsonpath='{.users[?(@.name=="west-admin")].user.client-certificate-data}' | base64 -d | openssl x509 -noout -subject`

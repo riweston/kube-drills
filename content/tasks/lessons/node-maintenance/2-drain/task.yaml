@@ -1,0 +1,17 @@
+id: nm-drain
+title: Drain it
+domain: cluster-architecture
+weight: 2
+tags: [node, drain, lesson]
+cleanup:
+  - run: k uncordon cka-w2 >/dev/null 2>&1 || true
+checks:
+  - name: cka-w2 is still cordoned
+    resource: {kind: node, name: cka-w2, expr: '.spec.unschedulable==true'}
+  - name: only DaemonSet Pods are left on cka-w2
+    script: |
+      k get pods -A --field-selector spec.nodeName=cka-w2 -o json |
+        jq -e '[.items[] | select(.status.phase!="Succeeded" and .status.phase!="Failed" and .metadata.deletionTimestamp==null) | select((.metadata.ownerReferences[0].kind // "") != "DaemonSet" and (.metadata.ownerReferences[0].kind // "") != "Node")] | length==0'
+  - name: web still has 4 ready replicas
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-nodes, name: web, expr: '.status.readyReplicas==4'}

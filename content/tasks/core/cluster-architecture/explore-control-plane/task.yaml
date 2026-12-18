@@ -1,0 +1,14 @@
+id: explore-control-plane
+title: "Find your way around: where the control plane lives"
+domain: cluster-architecture
+weight: 3
+tags: [kubeadm, static-pods, intro]
+checks:
+  - name: "{{.dir}}/static-pods is the kubelet's static Pod directory on cka-cp"
+    file: {path: "{{.dir}}/static-pods", equals: /etc/kubernetes/manifests}
+  - name: "{{.dir}}/etcd-version is the running etcd image tag"
+    script: '[[ "$(tr -d "[:space:]" < $D/etcd-version)" == "$(k -n kube-system get pod -l component=etcd -o jsonpath="{.items[0].spec.containers[0].image}" | sed "s/.*://")" ]]'
+  - name: "{{.dir}}/service-cidr is the Service IP range"
+    script: '[[ "$(tr -d "[:space:]" < $D/service-cidr)" == "$(grep -o -- "--service-cluster-ip-range=[^ ]*" /etc/kubernetes/manifests/kube-apiserver.yaml | cut -d= -f2)" ]]'
+  - name: "{{.dir}}/kubelet-config is the kubelet config file on cka-w1"
+    file: {path: "{{.dir}}/kubelet-config", equals: /var/lib/kubelet/config.yaml}

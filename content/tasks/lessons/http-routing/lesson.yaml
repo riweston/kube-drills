@@ -1,0 +1,10 @@
+id: http-routing
+title: Routing HTTP in
+blurb: Send outside traffic to two versions of an app, first with an Ingress, then with the Gateway API, then over TLS.
+sections:
+  - title: Ingress
+    steps: [http-ingress, http-ingress-paths]
+  - title: Gateway API
+    steps: [http-gateway, http-route, http-route-paths]
+  - title: TLS
+    steps: [http-tls]

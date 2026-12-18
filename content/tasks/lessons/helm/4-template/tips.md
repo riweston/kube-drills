@@ -1,0 +1,2 @@
+- `helm template <release> <chart>` takes the same flags as `helm install`, and prints instead of installing.
+- `helm install --dry-run` also renders, but talks to the cluster.

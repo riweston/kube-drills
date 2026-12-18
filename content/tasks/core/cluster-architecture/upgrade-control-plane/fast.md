@@ -1,0 +1,5 @@
+- **Follow the docs top to bottom.** Search **Upgrading kubeadm clusters**. The page is a copy-paste checklist: Cmd+F `apt-mark unhold kubeadm` and work down.
+- **Switch the package repo to the new minor:** `sudo vim /etc/apt/sources.list.d/kubernetes.list` and change `v{{.K8S_VERSION}}` to `v{{.K8S_NEXT}}`.
+- **Latest patch:** `apt-cache madison kubeadm | head -3`
+- **Let kubeadm tell you the next command:** `sudo kubeadm upgrade plan` prints the exact `upgrade apply` line.
+- **Don't forget the end:** kubelet and kubectl, `sudo systemctl restart kubelet`, then `k uncordon cka-cp`.

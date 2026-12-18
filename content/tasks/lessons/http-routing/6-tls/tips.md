@@ -1,0 +1,3 @@
+- The listener gets a `tls:` block: `mode: Terminate` and `certificateRefs: [{kind: Secret, name: web-tls}]`.
+- `k explain gateway.spec.listeners.tls`
+- To attach a route to one listener only, add `sectionName: https` to its `parentRefs` entry.

@@ -1,0 +1,3 @@
+- `k create secret generic -h`: same `--from-literal` as a ConfigMap.
+- It's the same `env` entry as step 1, with `secretKeyRef` instead of `configMapKeyRef`.
+- Secret values are base64 in `k get secret -o yaml`. `k get secret db-creds -o jsonpath='{.data.PASSWORD}' | base64 -d` decodes one.

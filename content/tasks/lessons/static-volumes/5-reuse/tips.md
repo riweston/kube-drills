@@ -1,0 +1,2 @@
+- The old claim is in `spec.claimRef`. Remove it: `k edit pv pv-logs`, or a JSON patch with `"op":"remove"`.
+- The data from before is still in `/srv/pv-logs` on the node. Kubernetes doesn't wipe a retained volume.

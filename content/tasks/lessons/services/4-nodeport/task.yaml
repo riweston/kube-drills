@@ -1,0 +1,11 @@
+id: svc-nodeport
+title: Open it on every node
+domain: services-networking
+weight: 2
+tags: [service, nodeport, lesson]
+checks:
+  - name: Service backend-np is NodePort, port 80 → http, nodePort 30290
+    resource: {kind: svc, ns: lesson-svc, name: backend-np, expr: '.spec.type=="NodePort" and .spec.ports[0].port==80 and .spec.ports[0].targetPort=="http" and .spec.ports[0].nodePort==30290'}
+  - name: curl http://cka-w2:30290 returns It works
+    timeout: 20s
+    exec: {cmd: "curl -fs -m 5 http://cka-w2:30290", matches: 'It works'}

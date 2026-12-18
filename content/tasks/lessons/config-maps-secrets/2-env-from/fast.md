@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-config edit deploy app`, add `envFrom: [{configMapRef: {name: app-config}}]` under the container.
+- **Docs:** search **ConfigMaps**, Cmd+F `envFrom`.

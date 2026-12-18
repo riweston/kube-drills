@@ -1,0 +1,8 @@
+id: rbac
+title: RBAC for a ServiceAccount
+blurb: Give one ServiceAccount exactly the access it needs, first in its Namespace, then across the cluster.
+sections:
+  - title: In one Namespace
+    steps: [rbac-sa-role, rbac-extend, rbac-use]
+  - title: Beyond the Namespace
+    steps: [rbac-clusterrole, rbac-other-ns]

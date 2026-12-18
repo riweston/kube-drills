@@ -1,0 +1,12 @@
+id: rbac-audit
+title: Audit and fix access
+blurb: The exam-shaped side of RBAC. Check what an account may do, fix access that doesn't work, and read a kubeconfig.
+sections:
+  - title: Audit
+    steps: [acc-audit]
+  - title: Fix
+    steps: [acc-fix-binding, acc-fix-group]
+  - title: Subresources
+    steps: [acc-subresources]
+  - title: Kubeconfig
+    steps: [acc-kubeconfig]

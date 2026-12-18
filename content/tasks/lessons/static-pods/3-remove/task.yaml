@@ -1,0 +1,14 @@
+id: sp-remove
+title: Remove it for good
+domain: workloads-scheduling
+weight: 2
+tags: [static-pod, kubelet, lesson]
+cleanup:
+  - run: |
+      on $W1 "grep -l 'name: web-static' /etc/kubernetes/manifests/* 2>/dev/null | xargs -r rm -f"
+checks:
+  - name: no web-static manifest left on cka-w1
+    exec: {node: cka-w1, cmd: "! grep -l 'name: web-static' /etc/kubernetes/manifests/*"}
+  - name: mirror Pod web-static-cka-w1 is gone
+    timeout: 60s
+    script: "! kubectl get pod web-static-cka-w1 2>/dev/null"

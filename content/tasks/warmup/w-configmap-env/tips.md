@@ -1,0 +1,3 @@
+- `k create cm -h` for the ConfigMap.
+- For the Pod, generate YAML with `k run app --image=... $do --command -- sleep 3600 > app.yaml`, then add an `env` entry with `valueFrom.configMapKeyRef`.
+- `k explain pod.spec.containers.env.valueFrom` shows the field names.

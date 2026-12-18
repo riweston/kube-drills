@@ -1,0 +1,1 @@
+- **Copy:** `k -n lesson-dyn get pod writer -o yaml > r.yaml` before deleting it, then rename and change the command.

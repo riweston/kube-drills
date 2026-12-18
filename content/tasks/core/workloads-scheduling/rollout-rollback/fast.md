@@ -1,0 +1,5 @@
+- **Find the revision:** `k -n {{.ns}} rollout history deploy {{.app}} --revision=1` prints that revision's image. Try 1, 2, 3 until you see `{{.IMG_NGINX_OLD}}`.
+- **Roll back:** `k -n {{.ns}} rollout undo deploy {{.app}} --to-revision=N` (the example is in `k rollout undo -h`).
+- **Strategy:** `k -n {{.ns}} edit deploy {{.app}}`, then `/maxSurge` in vim to jump straight to it.
+- **Annotate:** `k -n {{.ns}} annotate deploy {{.app}} kubernetes.io/change-cause="rollback to 1.26" --overwrite`
+- **Check:** `k -n {{.ns}} rollout status deploy {{.app}}`

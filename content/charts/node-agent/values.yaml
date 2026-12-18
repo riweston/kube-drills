@@ -1,0 +1,8 @@
+image:
+  repository: busybox
+  tag: ""            # defaults to the chart appVersion
+crds:
+  install: true      # set false when the CRD is managed outside this release
+tolerations: []
+resources:
+  requests: {cpu: 5m, memory: 8Mi}

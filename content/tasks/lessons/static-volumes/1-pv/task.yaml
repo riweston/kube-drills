@@ -1,0 +1,20 @@
+id: pv-create
+title: Create a PersistentVolume
+domain: storage
+weight: 2
+tags: [pv, lesson]
+setup:
+  - namespaces: [lesson-pv]
+  - run: k delete pv pv-logs --ignore-not-found >/dev/null
+cleanup:
+  - run: |
+      k delete ns lesson-pv --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv pv-logs --ignore-not-found >/dev/null
+checks:
+  - name: pv-logs is 1Gi, ReadWriteOnce, hostPath /srv/pv-logs
+    resource: {kind: pv, name: pv-logs, expr: '.spec.capacity.storage=="1Gi" and (.spec.accessModes|index("ReadWriteOnce"))!=null and .spec.hostPath.path=="/srv/pv-logs"'}
+  - name: class manual, reclaim policy Retain
+    resource: {kind: pv, name: pv-logs, expr: '.spec.storageClassName=="manual" and .spec.persistentVolumeReclaimPolicy=="Retain"'}
+  - name: pv-logs is Available
+    timeout: 20s
+    resource: {kind: pv, name: pv-logs, expr: '.status.phase=="Available"'}

@@ -1,0 +1,13 @@
+id: svc-endpoints
+title: Watch the endpoints follow the Pods
+domain: services-networking
+weight: 2
+tags: [service, endpoints, lesson]
+checks:
+  - name: backend has 3 ready replicas
+    timeout: 60s
+    resource: {kind: deploy, ns: lesson-svc, name: backend, expr: '.spec.replicas==3 and .status.readyReplicas==3'}
+  - name: endpoints file says 3
+    file: {path: "{{.dir}}/endpoints", equals: "3"}
+  - name: backend-svc really has 3 endpoints
+    resource: {kind: endpointslices, ns: lesson-svc, selector: kubernetes.io/service-name=backend-svc, expr: '[.items[].endpoints[]?]|length==3'}

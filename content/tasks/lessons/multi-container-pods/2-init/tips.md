@@ -1,0 +1,3 @@
+- `initContainers` sits next to `containers` and takes the same fields.
+- Init containers run one by one, each to completion, before any app container starts.
+- The same volume can be mounted at different paths in different containers.

@@ -1,0 +1,16 @@
+id: ds-control-plane
+title: Include the control plane
+domain: workloads-scheduling
+weight: 2
+tags: [daemonset, tolerations, lesson]
+checks:
+  - name: log-agent tolerates the control-plane taint
+    resource: {kind: ds, ns: lesson-ds, name: log-agent, expr: 'any(.spec.template.spec.tolerations[]?; .key=="node-role.kubernetes.io/control-plane" or (.operator=="Exists" and (.key // "")==""))'}
+  - name: a log-agent Pod runs on cka-cp
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-ds, selector: app=log-agent, expr: 'any(.items[]; .spec.nodeName=="cka-cp" and .status.phase=="Running")'}
+  - name: ready on every node
+    timeout: 60s
+    script: |
+      n=$(kubectl get nodes --no-headers | grep -cw Ready)
+      jqk -n lesson-ds ds log-agent ".status.numberReady==$n and .status.desiredNumberScheduled==$n"

@@ -1,0 +1,4 @@
+- Find where each value is set: `grep -rn 'replicas\|image\|newTag' /opt/course/lesson-kustomize`.
+- The replica count lives in the overlay's patch file, `replicas.yaml`.
+- The image comes from the `images:` block: `name` matches the image name in the base, `newTag` replaces the tag.
+- Check with `k kustomize` before applying.

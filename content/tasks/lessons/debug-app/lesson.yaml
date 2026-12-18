@@ -1,0 +1,10 @@
+id: debug-app
+title: Debugging an app
+blurb: One app with four faults stacked on top of each other. Fix them one at a time, and learn where each kind shows up.
+sections:
+  - title: Pods won't start
+    steps: [db-pending, db-image]
+  - title: Pods not ready
+    steps: [db-readiness]
+  - title: Service has no endpoints
+    steps: [db-selector]

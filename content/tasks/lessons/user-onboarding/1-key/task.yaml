@@ -1,0 +1,21 @@
+id: us-key
+title: Generate a key and a request
+domain: cluster-architecture
+weight: 2
+tags: [certificates, lesson]
+setup:
+  - namespaces: [lesson-users]
+  - run: |
+      k delete csr sam --ignore-not-found >/dev/null
+      rm -rf /opt/course/lesson-users && mkdir -p /opt/course/lesson-users && chmod 777 /opt/course/lesson-users
+cleanup:
+  - run: |
+      k delete csr sam --ignore-not-found >/dev/null
+      rm -rf /opt/course/lesson-users
+checks:
+  - name: sam.key is an RSA private key
+    exec: {cmd: "openssl rsa -in /opt/course/lesson-users/sam.key -check -noout", matches: 'RSA key ok'}
+  - name: sam.csr asks for CN=sam
+    exec: {cmd: "openssl req -in /opt/course/lesson-users/sam.csr -noout -subject", matches: 'CN *= *sam$'}
+  - name: sam.csr matches sam.key
+    script: '[[ $(openssl req -in /opt/course/lesson-users/sam.csr -noout -pubkey | md5sum) == $(openssl rsa -in /opt/course/lesson-users/sam.key -pubout 2>/dev/null | md5sum) ]]'

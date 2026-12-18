@@ -1,0 +1,22 @@
+id: m1-rollout-recovery
+title: Recover a broken rollout
+domain: workloads-scheduling
+weight: 6
+hidden: true
+tags: [deployment, rollout]
+setup:
+  - namespaces: [m1-roll]
+  - run: |
+      k -n m1-roll create deploy payments --image={{.IMG_NGINX_OLD}} --replicas=3 >/dev/null; wait_deploy m1-roll payments
+      k -n m1-roll set image deploy/payments nginx={{.IMG_NGINX}} >/dev/null; wait_deploy m1-roll payments
+      k -n m1-roll set image deploy/payments nginx=nginx:1.27-alpine-broken >/dev/null
+checks:
+  - name: bad-revision is 3
+    file: {path: "{{.dir}}/bad-revision", equals: "3"}
+  - name: running {{.IMG_NGINX}}, 3/3 ready
+    timeout: 60s
+    resource: {kind: deploy, ns: m1-roll, name: payments, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}" and .status.readyReplicas==3 and .status.updatedReplicas==3'}
+  - name: revisionHistoryLimit 5
+    resource: {kind: deploy, ns: m1-roll, name: payments, expr: '.spec.revisionHistoryLimit==5'}
+  - name: progressDeadlineSeconds 120
+    resource: {kind: deploy, ns: m1-roll, name: payments, expr: '.spec.progressDeadlineSeconds==120'}

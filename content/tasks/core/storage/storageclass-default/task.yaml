@@ -1,0 +1,34 @@
+id: storageclass-default
+title: StorageClass + dynamic provisioning
+domain: storage
+weight: 5
+tags: [storageclass, pvc]
+vars:
+  ns: {default: storage-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: |
+      k delete sc fast-local --ignore-not-found >/dev/null
+      sc_default local-path
+cleanup:
+  - run: |
+      k delete ns {{.ns}} --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv -l cka-retain-cleanup=1 --ignore-not-found >/dev/null 2>&1 || true
+      for pv in $(k get pv -o json | jq -r '.items[]|select(.spec.storageClassName=="fast-local")|.metadata.name'); do k delete pv $pv --wait=false >/dev/null; done
+      k delete sc fast-local --ignore-not-found >/dev/null
+      sc_default local-path
+checks:
+  - name: fast-local is local-path, Retain, WaitForFirstConsumer
+    resource: {kind: sc, name: fast-local, expr: '.provisioner=="rancher.io/local-path" and .reclaimPolicy=="Retain" and .volumeBindingMode=="WaitForFirstConsumer"'}
+  - name: fast-local is the only default StorageClass
+    resource: {kind: sc, expr: '[.items[]|select(.metadata.annotations["storageclass.kubernetes.io/is-default-class"]=="true")|.metadata.name]==["fast-local"]'}
+  - name: PVC data (500Mi) Bound via fast-local
+    timeout: 60s
+    resource: {kind: pvc, ns: "{{.ns}}", name: data, expr: '.status.phase=="Bound" and .spec.storageClassName=="fast-local" and .spec.resources.requests.storage=="500Mi"'}
+  - name: the PV has reclaim policy Retain
+    script: |
+      pv=$(kubectl -n {{.ns}} get pvc data -o jsonpath='{.spec.volumeName}')
+      jqk pv "$pv" '.spec.persistentVolumeReclaimPolicy=="Retain"'
+  - name: writer Running with /data mounted
+    timeout: 60s
+    resource: {kind: pod, ns: "{{.ns}}", name: writer, expr: '.status.phase=="Running" and any(.spec.containers[0].volumeMounts[]; .mountPath=="/data")'}

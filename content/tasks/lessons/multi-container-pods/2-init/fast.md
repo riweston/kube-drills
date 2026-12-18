@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-pods edit deploy site`, add an `initContainers:` list with `setup` next to `containers:`.
+- **Docs:** search **Init Containers**, copy the example.

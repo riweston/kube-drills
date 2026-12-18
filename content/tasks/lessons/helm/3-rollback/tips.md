@@ -1,0 +1,2 @@
+- `helm history web` lists the revisions. `helm rollback web <revision>`.
+- A rollback is itself a new revision, with the old one's chart and values: revision 4 here.

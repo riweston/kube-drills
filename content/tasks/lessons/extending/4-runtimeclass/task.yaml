@@ -1,0 +1,16 @@
+id: ext-runtimeclass
+title: Pick a runtime with a RuntimeClass
+domain: cluster-architecture
+weight: 2
+tags: [runtimeclass, cri, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-ext --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete crd notes.drill.cka.io --ignore-not-found >/dev/null 2>&1 || true
+      k delete runtimeclass lesson-runc --ignore-not-found >/dev/null 2>&1 || true
+checks:
+  - name: RuntimeClass lesson-runc has handler runc
+    resource: {kind: runtimeclass, name: lesson-runc, expr: '.handler=="runc"'}
+  - name: Pod app uses it and is Running
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-ext, name: app, expr: '.spec.runtimeClassName=="lesson-runc" and .status.phase=="Running"'}

@@ -1,0 +1,22 @@
+id: pl-node-name
+title: Pin it with nodeName
+domain: workloads-scheduling
+weight: 2
+tags: [scheduling, nodename, lesson]
+setup:
+  - namespaces: [lesson-sched]
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+  - apply: app.yaml
+  - run: wait_deploy lesson-sched app
+cleanup:
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+checks:
+  - name: app's Pod template sets nodeName cka-w2
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: '.spec.template.spec.nodeName=="cka-w2"'}
+  - name: both Pods run on cka-w2
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-sched, selector: app=app, expr: '(.items|length)==2 and all(.items[]; .spec.nodeName=="cka-w2" and .status.phase=="Running")'}

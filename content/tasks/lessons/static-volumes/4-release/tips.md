@@ -1,0 +1,2 @@
+- Delete the Deployment first: a PVC in use by a Pod waits to be deleted until the Pod is gone.
+- `k get pv pv-logs` shows STATUS and CLAIM: the old claim is still written on it.

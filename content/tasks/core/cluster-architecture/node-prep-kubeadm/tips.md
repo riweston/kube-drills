@@ -1,0 +1,4 @@
+- In the docs, open **"Container Runtimes"** (linked from *Installing kubeadm*). It has the exact `modules-load.d` and `sysctl.d` snippets.
+- "At boot" means a file in `/etc/modules-load.d/` or `/etc/sysctl.d/`. "Now" means `modprobe` and `sysctl --system`.
+- Swap: `swapon --show`, `swapoff -a`, and comment the entry out of `/etc/fstab`.
+- The kubelet's cgroup driver is `cgroupDriver` in `/var/lib/kubelet/config.yaml`. containerd's is `SystemdCgroup` in `/etc/containerd/config.toml`. Restart containerd after you change it.

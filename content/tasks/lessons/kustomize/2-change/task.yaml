@@ -1,0 +1,14 @@
+id: kz-change
+title: Change the replicas and the image
+domain: cluster-architecture
+weight: 2
+tags: [kustomize, lesson]
+cleanup:
+  - run: rm -rf /opt/course/lesson-kustomize
+checks:
+  - name: base files unchanged
+    script: |
+      grep -q '{{.IMG_NGINX_OLD}}' /opt/course/lesson-kustomize/base/deployment.yaml && grep -q 'replicas: 1' /opt/course/lesson-kustomize/base/deployment.yaml
+  - name: api runs {{.IMG_NGINX}} with 4 ready replicas
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-kz, name: api, expr: '.spec.replicas==4 and .spec.template.spec.containers[0].image=="{{.IMG_NGINX}}" and .status.readyReplicas==4 and .status.updatedReplicas==4'}

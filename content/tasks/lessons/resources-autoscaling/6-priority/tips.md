@@ -1,0 +1,3 @@
+- `k create priorityclass -h`. It's cluster-scoped, so no Namespace.
+- `globalDefault` is false unless you set it.
+- The Pod template takes `priorityClassName`. The rollout still has to fit the quota from the last step.

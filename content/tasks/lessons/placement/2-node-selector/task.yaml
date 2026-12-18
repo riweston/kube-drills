@@ -1,0 +1,17 @@
+id: pl-node-selector
+title: Select nodes by label
+domain: workloads-scheduling
+weight: 2
+tags: [scheduling, nodeselector, lesson]
+cleanup:
+  - run: |
+      k label node cka-w1 cka-w2 disk- >/dev/null 2>&1 || true
+      k taint node cka-w1 dedicated- >/dev/null 2>&1 || true
+checks:
+  - name: cka-w1 labelled disk=ssd
+    resource: {kind: node, name: cka-w1, expr: '.metadata.labels.disk=="ssd"'}
+  - name: app uses nodeSelector disk=ssd and no nodeName
+    resource: {kind: deploy, ns: lesson-sched, name: app, expr: '.spec.template.spec.nodeSelector.disk=="ssd" and (.spec.template.spec.nodeName // "")==""'}
+  - name: both Pods run on cka-w1
+    timeout: 60s
+    resource: {kind: pod, ns: lesson-sched, selector: app=app, expr: '(.items|length)==2 and all(.items[]; .spec.nodeName=="cka-w1" and .status.phase=="Running")'}

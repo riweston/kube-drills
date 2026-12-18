@@ -1,0 +1,17 @@
+id: np-namespace
+title: Let another Namespace in
+domain: services-networking
+weight: 2
+tags: [networkpolicy, lesson]
+checks:
+  - name: lesson-np-ops labelled team=ops
+    resource: {kind: ns, name: lesson-np-ops, expr: '.metadata.labels.team=="ops"'}
+  - name: team=ops Namespace → db allowed
+    timeout: 30s
+    probe: {ns: lesson-np-ops, url: "http://db.lesson-np"}
+  - name: other Namespace → db blocked
+    probe: {ns: lesson-np-other, url: "http://db.lesson-np", expect: deny}
+  - name: backend → db still allowed
+    probe: {ns: lesson-np, labels: {app: backend}, url: "http://db"}
+  - name: frontend → db still blocked
+    probe: {ns: lesson-np, labels: {app: frontend}, url: "http://db", expect: deny}

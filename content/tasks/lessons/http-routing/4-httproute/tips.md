@@ -1,0 +1,2 @@
+- `parentRefs` names the Gateway. `hostnames` is a list. Each rule has `backendRefs`.
+- A rule with no `matches` matches everything.

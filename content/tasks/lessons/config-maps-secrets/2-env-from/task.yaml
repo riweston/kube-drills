@@ -1,0 +1,13 @@
+id: cms-env-from
+title: Every key of a ConfigMap as environment variables
+domain: workloads-scheduling
+weight: 2
+tags: [configmap, env, lesson]
+checks:
+  - name: app loads app-config with envFrom
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: 'any(.spec.template.spec.containers[0].envFrom[]?; .configMapRef.name=="app-config")'}
+  - name: MODE is still set from APP_MODE
+    resource: {kind: deploy, ns: lesson-config, name: app, expr: 'any(.spec.template.spec.containers[0].env[]?; .name=="MODE" and .valueFrom.configMapKeyRef.key=="APP_MODE")'}
+  - name: APP_COLOR is blue inside the container
+    timeout: 60s
+    exec: {cmd: "kubectl -n lesson-config exec deploy/app -- printenv APP_COLOR", equals: blue}

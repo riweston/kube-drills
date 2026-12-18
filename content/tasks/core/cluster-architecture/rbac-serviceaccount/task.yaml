@@ -1,0 +1,31 @@
+id: rbac-serviceaccount
+title: ServiceAccount + Role + RoleBinding
+domain: cluster-architecture
+weight: 4
+tags: [rbac, serviceaccount]
+vars:
+  ns: {choices: [team-a, team-ci, deployers]}
+  sa: {choices: [deployer, ci-bot, release-agent]}
+setup:
+  - namespaces: ["{{.ns}}"]
+checks:
+  - name: ServiceAccount {{.sa}} exists
+    resource: {kind: serviceaccount, ns: "{{.ns}}", name: "{{.sa}}"}
+  - name: RoleBinding {{.sa}}-rb binds Role {{.sa}}-role to the ServiceAccount
+    resource:
+      kind: rolebinding
+      ns: "{{.ns}}"
+      name: "{{.sa}}-rb"
+      expr: '.roleRef.kind=="Role" and .roleRef.name=="{{.sa}}-role" and any(.subjects[]; .kind=="ServiceAccount" and .name=="{{.sa}}")'
+  - name: can create deployments in {{.ns}}
+    can-i: {verb: create, resource: deployments.apps, ns: "{{.ns}}", as: "system:serviceaccount:{{.ns}}:{{.sa}}"}
+  - name: can delete deployments in {{.ns}}
+    can-i: {verb: delete, resource: deployments.apps, ns: "{{.ns}}", as: "system:serviceaccount:{{.ns}}:{{.sa}}"}
+  - name: can list pods in {{.ns}}
+    can-i: {verb: list, resource: pods, ns: "{{.ns}}", as: "system:serviceaccount:{{.ns}}:{{.sa}}"}
+  - name: cannot delete pods
+    can-i: {verb: delete, resource: pods, ns: "{{.ns}}", as: "system:serviceaccount:{{.ns}}:{{.sa}}", expect: "no"}
+  - name: cannot create secrets
+    can-i: {verb: create, resource: secrets, ns: "{{.ns}}", as: "system:serviceaccount:{{.ns}}:{{.sa}}", expect: "no"}
+  - name: cannot create deployments in default
+    can-i: {verb: create, resource: deployments.apps, ns: default, as: "system:serviceaccount:{{.ns}}:{{.sa}}", expect: "no"}

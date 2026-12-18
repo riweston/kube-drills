@@ -1,0 +1,2 @@
+- `k -n lesson-pv create deploy log-writer --image=... $do -- sh -c '...' > d.yaml`, then add the volume and mount.
+- A hostPath volume is a folder on whichever node the Pod lands on.

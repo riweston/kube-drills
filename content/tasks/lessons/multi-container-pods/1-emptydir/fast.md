@@ -1,0 +1,2 @@
+- **Edit:** `k -n lesson-pods edit deploy site`, add `volumes: [{name: html, emptyDir: {}}]` and `volumeMounts: [{name: html, mountPath: /usr/share/nginx/html}]` to `web`.
+- **Docs:** search **Volumes**, Cmd+F `emptyDir`.

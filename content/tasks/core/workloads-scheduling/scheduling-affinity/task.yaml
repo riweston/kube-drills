@@ -1,0 +1,27 @@
+id: scheduling-affinity
+title: nodeSelector, node affinity, tolerations
+domain: workloads-scheduling
+weight: 5
+tags: [scheduling, affinity, taints]
+vars:
+  ns: {default: sched-lab}
+setup:
+  - namespaces: ["{{.ns}}"]
+  - run: k label node $W1 disk- >/dev/null 2>&1 || true
+cleanup:
+  - run: k label node $W1 disk- >/dev/null 2>&1 || true
+checks:
+  - name: cp-pod is Running on cka-cp
+    timeout: 60s
+    resource: {kind: pod, ns: "{{.ns}}", name: cp-pod, expr: '.spec.nodeName=="cka-cp" and .status.phase=="Running"'}
+  - name: cp-pod tolerates the control-plane taint
+    resource: {kind: pod, ns: "{{.ns}}", name: cp-pod, expr: 'any(.spec.tolerations[]; .key=="node-role.kubernetes.io/control-plane")'}
+  - name: control-plane taint still in place
+    resource: {kind: node, name: cka-cp, expr: 'any(.spec.taints[]?; .key=="node-role.kubernetes.io/control-plane")'}
+  - name: cka-w1 labelled disk=ssd
+    resource: {kind: node, name: cka-w1, expr: '.metadata.labels.disk=="ssd"'}
+  - name: fast uses required node affinity on disk In (ssd, nvme)
+    resource: {kind: deploy, ns: "{{.ns}}", name: fast, expr: 'any(.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[]; .key=="disk" and .operator=="In" and (.values|sort)==["nvme","ssd"])'}
+  - name: fast runs 2 Pods, all on cka-w1
+    timeout: 60s
+    resource: {kind: pod, ns: "{{.ns}}", selector: app=fast, expr: '(.items|length)==2 and all(.items[]; .spec.nodeName=="cka-w1" and .status.phase=="Running")'}

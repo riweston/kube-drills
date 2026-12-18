@@ -1,0 +1,2 @@
+- **Secret:** `k -n lesson-config create secret generic db-creds --from-literal=PASSWORD=s3cr3t`
+- **Env:** `k -n lesson-config edit deploy app`, copy the `MODE` entry and change it to `secretKeyRef`.

@@ -1,0 +1,2 @@
+- Compare `k get svc shop -o wide` (SELECTOR) with `k get pod --show-labels`.
+- No endpoints almost always means a selector that matches nothing, or Pods that aren't Ready.

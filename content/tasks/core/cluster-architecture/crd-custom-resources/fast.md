@@ -1,0 +1,4 @@
+- **CRDs:** `k get crd | grep data.cka.io`. Copy the names into the file.
+- **Required fields:** `k explain backup.spec` marks them `-required-`.
+- **Create:** `k explain backup --recursive` shows the shape. The `apiVersion` is in `k api-resources | grep -i backup`.
+- **List:** `k get backups -A`. With only a few rows, typing `ns/name` lines by hand is quicker than formatting output.

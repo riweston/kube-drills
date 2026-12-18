@@ -1,0 +1,1 @@
+- **YAML:** `apiVersion: drill.cka.io/v1`, `kind: Note`, `spec: {text: hello, priority: 3}`.

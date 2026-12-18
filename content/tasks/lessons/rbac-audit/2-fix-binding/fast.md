@@ -1,0 +1,2 @@
+- **Spot it:** `k -n lesson-access get rolebinding deployer -o yaml`: the subject's `namespace` is `default`.
+- **Fix:** `k -n lesson-access edit rolebinding deployer` and set it to `lesson-access`.

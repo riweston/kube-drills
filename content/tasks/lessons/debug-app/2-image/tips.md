@@ -1,0 +1,3 @@
+- `k get pod` shows `ErrImagePull`, then `ImagePullBackOff` while it waits to retry.
+- `k describe pod` says which image it tried. Look closely at the spelling.
+- `k set image deploy shop nginx=<image>`.

@@ -1,0 +1,15 @@
+id: pv-reuse
+title: Make it claimable again
+domain: storage
+weight: 2
+tags: [pv, pvc, lesson]
+cleanup:
+  - run: |
+      k delete ns lesson-pv --ignore-not-found --wait=true --timeout=60s >/dev/null 2>&1 || true
+      k delete pv pv-logs --ignore-not-found >/dev/null
+checks:
+  - name: PVC pvc-archive (500Mi, class manual) is Bound to pv-logs
+    timeout: 30s
+    resource: {kind: pvc, ns: lesson-pv, name: pvc-archive, expr: '.status.phase=="Bound" and .spec.volumeName=="pv-logs" and .spec.storageClassName=="manual"'}
+  - name: pv-logs is Bound to pvc-archive
+    resource: {kind: pv, name: pv-logs, expr: '.status.phase=="Bound" and .spec.claimRef.name=="pvc-archive"'}

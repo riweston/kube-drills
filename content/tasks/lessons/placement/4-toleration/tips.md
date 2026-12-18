@@ -1,0 +1,3 @@
+- `tolerations` is a list in the Pod spec: `key`, `operator` (`Equal` with a `value`, or `Exists`), `effect`.
+- A toleration only *allows* a Pod onto a tainted node. It's the nodeSelector that sends it there.
+- `k explain pod.spec.tolerations`

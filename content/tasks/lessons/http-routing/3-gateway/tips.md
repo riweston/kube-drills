@@ -1,0 +1,3 @@
+- There's no `k create gateway`. Copy the example from the docs.
+- `k explain gateway.spec.listeners` works, since the CRDs are installed.
+- No controller runs here, so the Gateway stays unaccepted. That's expected.

@@ -1,0 +1,4 @@
+- `etcdctl --endpoints=... --cacert=... --cert=... --key=... endpoint health`.
+- The key files are only readable by root: use `sudo`.
+- `endpoint health` writes to stderr: redirect with `2>&1` (or `&>`).
+- Put the flags in a variable to save typing: `E="--endpoints=... --cacert=..."`, then `etcdctl $E ...`.

@@ -1,0 +1,13 @@
+id: dep-set-image
+title: Roll out a new image
+domain: workloads-scheduling
+weight: 2
+tags: [deployment, rollout, lesson]
+checks:
+  - name: web runs {{.IMG_NGINX}}
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.spec.template.spec.containers[0].image=="{{.IMG_NGINX}}"'}
+  - name: change-cause is "upgrade to 1.27"
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.metadata.annotations["kubernetes.io/change-cause"]=="upgrade to 1.27"'}
+  - name: all 4 replicas updated and ready
+    timeout: 90s
+    resource: {kind: deploy, ns: lesson-deploy, name: web, expr: '.status.updatedReplicas==4 and .status.readyReplicas==4 and .status.replicas==4'}

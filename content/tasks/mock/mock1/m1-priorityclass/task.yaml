@@ -1,0 +1,27 @@
+id: m1-priorityclass
+title: PriorityClass relative to existing ones
+domain: workloads-scheduling
+weight: 4
+hidden: true
+tags: [priorityclass]
+setup:
+  - namespaces: [m1-prio]
+  - run: |
+      k delete priorityclass top-tier --ignore-not-found >/dev/null
+      for pc in "batch-low 1000" "team-medium 50000" "level3000 200000"; do
+        set -- $pc
+        k get priorityclass $1 >/dev/null 2>&1 || k create priorityclass $1 --value=$2 >/dev/null
+      done
+      k -n m1-prio create deploy batch --image={{.IMG_BUSYBOX}} -- sleep 1d >/dev/null
+cleanup:
+  - run: k delete priorityclass top-tier batch-low team-medium level3000 --ignore-not-found >/dev/null
+checks:
+  - name: top-tier is one below the highest user-defined class
+    script: |
+      max=$(kubectl get priorityclass -o json | jq '[.items[]|select((.metadata.name|startswith("system-")|not) and .metadata.name!="top-tier")|.value]|max')
+      jqk priorityclass top-tier ".value==$((max-1))"
+  - name: batch Pods run with top-tier
+    timeout: 60s
+    script: |
+      max=$(kubectl get priorityclass -o json | jq '[.items[]|select((.metadata.name|startswith("system-")|not) and .metadata.name!="top-tier")|.value]|max')
+      jqk -n m1-prio pod -l app=batch "(.items|length)>0 and all(.items[]; .spec.priorityClassName==\"top-tier\" and .spec.priority==$((max-1)) and .status.phase==\"Running\")"

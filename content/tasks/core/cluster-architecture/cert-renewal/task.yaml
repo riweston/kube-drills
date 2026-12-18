@@ -1,0 +1,24 @@
+id: cert-renewal
+title: Certificate expiry + renewal with kubeadm
+domain: cluster-architecture
+weight: 4
+tags: [certificates, kubeadm]
+setup:
+  - run: |
+      mkdir -p $STATE
+      openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -serial > $STATE/{{.id}}-serial
+      openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -enddate | cut -d= -f2 > $STATE/{{.id}}-enddate
+checks:
+  - name: expiration lists apiserver + the CAs
+    file: {path: "{{.dir}}/expiration", matches: 'CERTIFICATE AUTHORITY'}
+  - name: expiration was produced by kubeadm (has apiserver-kubelet-client)
+    file: {path: "{{.dir}}/expiration", matches: 'apiserver-kubelet-client'}
+  - name: apiserver-expiry has the Not After date
+    script: |
+      y=$(awk '{print $4}' $STATE/{{.id}}-enddate)
+      grep -q "$y" {{.dir}}/apiserver-expiry && grep -Eq "$(awk '{print $1}' $STATE/{{.id}}-enddate)|[0-9]{4}-[0-9]{2}-[0-9]{2}" {{.dir}}/apiserver-expiry
+  - name: apiserver.crt was renewed
+    script: '[[ $(openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -serial) != $(cat $STATE/{{.id}}-serial) ]]'
+  - name: the running apiserver serves the renewed cert
+    timeout: 60s
+    script: '[[ $(openssl s_client -connect 127.0.0.1:6443 </dev/null 2>/dev/null | openssl x509 -noout -serial) == $(openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -serial) ]]'

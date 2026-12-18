@@ -1,0 +1,5 @@
+- Print just the Corefile: `k -n kube-system get cm coredns -o jsonpath='{.data.Corefile}'`.
+- The `hosts` plugin maps names to IPs. Without `fallthrough`, every other name breaks.
+- CoreDNS picks up changes after about 30 seconds, or straight away with `k -n kube-system rollout restart deploy coredns`.
+- Test from a Pod: `k run t --rm -it --image=busybox:1.37 --restart=Never -- nslookup <name>`.
+- The DNS Service is called `kube-dns`, even though CoreDNS serves it.

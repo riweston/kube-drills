@@ -1,0 +1,2 @@
+- Reuse your YAML from the first steps with new names.
+- `k get pv` shows the new volume with RECLAIM POLICY `Retain`.

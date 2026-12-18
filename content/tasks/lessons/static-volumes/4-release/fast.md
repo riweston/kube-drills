@@ -1,0 +1,2 @@
+- **Delete:** `k -n lesson-pv delete deploy log-writer`, then `k -n lesson-pv delete pvc pvc-logs`.
+- **Status:** `k get pv pv-logs`

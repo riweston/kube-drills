@@ -1,0 +1,2 @@
+- `k rollout history deploy web` lists revisions and their change-cause, but not images.
+- Add `--revision=<n>` to see one revision's Pod template, image included.
